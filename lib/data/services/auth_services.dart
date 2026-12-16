@@ -13,6 +13,8 @@ import '../models/user_model.dart';
 class AuthService {
 
   AuthService();
+
+
   Future<UserEntity> loginAsRole(
       UserRole role,String email) async {
     int userTypeCode=0;

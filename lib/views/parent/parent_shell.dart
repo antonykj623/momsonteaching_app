@@ -27,11 +27,11 @@ class _ParentShellState extends State<ParentShell> {
   bool _isLoadingChildren = true;
 
 
-  final List<Widget> _screens = const [
+  final List<Widget> _screens = [
     ParentHomeScreen(),
-    ParentHomeworkScreen(),
-    ParentAcademicsScreen(),
-    ParentFeesScreen(),
+    const ParentHomeworkScreen(),
+    const ParentAcademicsScreen(),
+    const ParentFeesScreen(),
   ];
 
   @override

@@ -1,5 +1,5 @@
 import 'package:flutter/material.dart';
-
+import 'package:intl/intl.dart';
 class Utils{
 
   static String token_key="token";
@@ -8,6 +8,15 @@ class Utils{
 
 
   Utils();
+
+
+
+  String getCurrentDateYmd() {
+    return DateFormat('yyyy-MM-dd').format(DateTime.now());
+  }
+
+
+
  void showAlertDialog(
       BuildContext context,
       String message, {
@@ -57,3 +66,4 @@ class Utils{
   }
 
 }
+
