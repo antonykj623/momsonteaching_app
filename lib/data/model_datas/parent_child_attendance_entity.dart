@@ -58,10 +58,11 @@ class ParentChildAttendanceData {
 
 @JsonSerializable()
 class ParentChildAttendanceDataStudent {
-	int? id = 0;
+	int id = 0;
 	String? name = '';
-	int? class = 0;
-	int? division = 0;
+	@JSONField(name: "class")
+	int classId = 0;
+	int division = 0;
 	@JSONField(name: "parent_id")
 	int? parentId = 0;
 	int? status = 0;
