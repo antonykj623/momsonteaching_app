@@ -141,7 +141,7 @@ class _AuthGateState extends State<AuthGate> {
           width: double.infinity,
           height: double.infinity,
 
-          child: Image.asset("assets/logo.png",width: 150,height: 150,),
+          child: Image.asset("assets/logo.png",width: 150,height: 150, fit: BoxFit.contain,),
 
 
         ),

@@ -513,7 +513,7 @@ class _ParentProfileScreenState extends State<ParentProfileScreen> {
 
     return Scaffold(
       appBar: AppBar(
-        title: const Text('Parent & Child Profile'),
+        title:  Text('Parent & Child Profile',style: TextStyle(fontSize: 15),),
       ),
       body: ListView(
         padding: const EdgeInsets.all(16),
