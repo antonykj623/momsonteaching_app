@@ -4,12 +4,15 @@ import 'dart:convert';
 import 'package:flutter/cupertino.dart';
 import 'package:momsonteaching_app/data/model_datas/examlist_entity.dart';
 import 'package:momsonteaching_app/data/model_datas/home_work_list_entity.dart';
+import 'package:momsonteaching_app/data/model_datas/parent_child_attendance_entity.dart';
 import 'package:momsonteaching_app/data/model_datas/studentdata_entity.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 
 import '../../views/utilities/apicredentials.dart';
 import '../../views/utilities/utils.dart';
 import '../model_datas/classmeeting_entity.dart';
+import '../model_datas/fee_collection_entity.dart';
+import '../model_datas/important_notes_entity.dart';
 import '../web/api_helper.dart';
 
 class StudentService{
@@ -201,6 +204,98 @@ String date_conduct=Utils().getCurrentDateYmd();
       debugPrint('getHomeworkByDivision error: $e');
       debugPrint('$stackTrace');
       return homeworkEntity;
+    }
+  }
+
+  updateHomeworkStatus(
+
+  String selectedStatus,
+  String remarks,
+  )
+  {
+
+  }
+
+
+
+  Future<ImportantNotesEntity> getImportantNotesByDivision(
+      String divisionId,
+      String classId,
+      ) async {
+    ImportantNotesEntity notesEntity = ImportantNotesEntity();
+
+    try {
+      final String url =
+          '${ApiMethodeCredentials.baseurl}${ApiMethodeCredentials.important_list}'
+          '?class_id=${Uri.encodeComponent(classId)}&division_id=${Uri.encodeComponent(divisionId)}';
+
+      final String response = await ApiHelper().getApiResponse(url);
+      notesEntity = ImportantNotesEntity.fromJson(jsonDecode(response));
+      return notesEntity;
+    } catch (e, stackTrace) {
+      debugPrint('getImportantNotesByDivision error: $e');
+      debugPrint('$stackTrace');
+      return notesEntity;
+    }
+  }
+
+  Future<ImportantNotesEntity> getImportantNotesByStudent(
+      String studentId,
+      ) async {
+    ImportantNotesEntity notesEntity = ImportantNotesEntity();
+
+    try {
+      final String url =
+          '${ApiMethodeCredentials.baseurl}${ApiMethodeCredentials.important_list}'
+          '?student_id=${Uri.encodeComponent(studentId)}';
+
+      final String response = await ApiHelper().getApiResponse(url);
+      notesEntity = ImportantNotesEntity.fromJson(jsonDecode(response));
+      return notesEntity;
+    } catch (e, stackTrace) {
+      debugPrint('getImportantNotesByStudent error: $e');
+      debugPrint('$stackTrace');
+      return notesEntity;
+    }
+  }
+
+  Future<FeeCollectionEntity> getFeeCollectionByStudent(
+      String studentId,
+      ) async {
+    FeeCollectionEntity feeEntity = FeeCollectionEntity();
+
+    try {
+      final String url =
+          '${ApiMethodeCredentials.baseurl}${ApiMethodeCredentials.getFees}'
+          '?student_id=${Uri.encodeComponent(studentId)}';
+
+      final String response = await ApiHelper().getApiResponse(url);
+      feeEntity = FeeCollectionEntity.fromJson(jsonDecode(response));
+      return feeEntity;
+    } catch (e, stackTrace) {
+      debugPrint('getFeeCollectionByStudent error: $e');
+      debugPrint('$stackTrace');
+      return feeEntity;
+    }
+  }
+
+  Future<ParentChildAttendanceEntity> getAttendanceByStudent(
+      String studentId,
+      ) async {
+    ParentChildAttendanceEntity attendanceEntity = ParentChildAttendanceEntity();
+
+    try {
+      final String url =
+          '${ApiMethodeCredentials.baseurl}${ApiMethodeCredentials.attendancelist}'
+          '?student_id=${Uri.encodeComponent(studentId)}';
+
+      final String response = await ApiHelper().getApiResponse(url);
+      attendanceEntity = ParentChildAttendanceEntity.fromJson(jsonDecode(response));
+      return attendanceEntity;
+    } catch (e, stackTrace) {
+      debugPrint('getAttendanceByStudent error: $e');
+      debugPrint('$stackTrace');
+      return attendanceEntity;
     }
   }
 

@@ -5,6 +5,7 @@ class Utils{
   static String token_key="token";
   static String user_type="usertype";
   static String user_id="user_id";
+  static String user_email="user_email";
 
 
   Utils();

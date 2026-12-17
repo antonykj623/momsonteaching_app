@@ -25,7 +25,7 @@ Map<String, dynamic> $HomeWorkListEntityToJson(HomeWorkListEntity entity) {
   final Map<String, dynamic> data = <String, dynamic>{};
   data['success'] = entity.success;
   data['message'] = entity.message;
-  data['data'] = entity.data?.map((v) => v.toJson()).toList();
+  data['data'] = entity.data.map((v) => v.toJson()).toList();
   return data;
 }
 

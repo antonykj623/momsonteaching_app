@@ -6,7 +6,10 @@
 import 'package:flutter/material.dart' show debugPrint;
 import 'package:momsonteaching_app/data/model_datas/classmeeting_entity.dart';
 import 'package:momsonteaching_app/data/model_datas/examlist_entity.dart';
+import 'package:momsonteaching_app/data/model_datas/fee_collection_entity.dart';
 import 'package:momsonteaching_app/data/model_datas/home_work_list_entity.dart';
+import 'package:momsonteaching_app/data/model_datas/important_notes_entity.dart';
+import 'package:momsonteaching_app/data/model_datas/parent_child_attendance_entity.dart';
 import 'package:momsonteaching_app/data/model_datas/studentdata_entity.dart';
 import 'package:momsonteaching_app/data/model_datas/user_entity.dart';
 
@@ -174,6 +177,22 @@ class JsonConvert {
       return data.map<ExamlistDataDivision>((Map<String, dynamic> e) =>
           ExamlistDataDivision.fromJson(e)).toList() as M;
     }
+    if (<FeeCollectionEntity>[] is M) {
+      return data.map<FeeCollectionEntity>((Map<String, dynamic> e) =>
+          FeeCollectionEntity.fromJson(e)).toList() as M;
+    }
+    if (<FeeCollectionData>[] is M) {
+      return data.map<FeeCollectionData>((Map<String, dynamic> e) =>
+          FeeCollectionData.fromJson(e)).toList() as M;
+    }
+    if (<FeeCollectionDataStudent>[] is M) {
+      return data.map<FeeCollectionDataStudent>((Map<String, dynamic> e) =>
+          FeeCollectionDataStudent.fromJson(e)).toList() as M;
+    }
+    if (<FeeCollectionDataParentUser>[] is M) {
+      return data.map<FeeCollectionDataParentUser>((Map<String, dynamic> e) =>
+          FeeCollectionDataParentUser.fromJson(e)).toList() as M;
+    }
     if (<HomeWorkListEntity>[] is M) {
       return data.map<HomeWorkListEntity>((Map<String, dynamic> e) =>
           HomeWorkListEntity.fromJson(e)).toList() as M;
@@ -189,6 +208,45 @@ class JsonConvert {
     if (<HomeWorkListDataDivision>[] is M) {
       return data.map<HomeWorkListDataDivision>((Map<String, dynamic> e) =>
           HomeWorkListDataDivision.fromJson(e)).toList() as M;
+    }
+    if (<ImportantNotesEntity>[] is M) {
+      return data.map<ImportantNotesEntity>((Map<String, dynamic> e) =>
+          ImportantNotesEntity.fromJson(e)).toList() as M;
+    }
+    if (<ImportantNotesData>[] is M) {
+      return data.map<ImportantNotesData>((Map<String, dynamic> e) =>
+          ImportantNotesData.fromJson(e)).toList() as M;
+    }
+    if (<ImportantNotesDataSchoolClass>[] is M) {
+      return data.map<ImportantNotesDataSchoolClass>((Map<String, dynamic> e) =>
+          ImportantNotesDataSchoolClass.fromJson(e)).toList() as M;
+    }
+    if (<ImportantNotesDataDivision>[] is M) {
+      return data.map<ImportantNotesDataDivision>((Map<String, dynamic> e) =>
+          ImportantNotesDataDivision.fromJson(e)).toList() as M;
+    }
+    if (<ParentChildAttendanceEntity>[] is M) {
+      return data.map<ParentChildAttendanceEntity>((Map<String, dynamic> e) =>
+          ParentChildAttendanceEntity.fromJson(e)).toList() as M;
+    }
+    if (<ParentChildAttendanceData>[] is M) {
+      return data.map<ParentChildAttendanceData>((Map<String, dynamic> e) =>
+          ParentChildAttendanceData.fromJson(e)).toList() as M;
+    }
+    if (<ParentChildAttendanceDataStudent>[] is M) {
+      return data.map<ParentChildAttendanceDataStudent>((
+          Map<String, dynamic> e) =>
+          ParentChildAttendanceDataStudent.fromJson(e)).toList() as M;
+    }
+    if (<ParentChildAttendanceDataSchoolClass>[] is M) {
+      return data.map<ParentChildAttendanceDataSchoolClass>((
+          Map<String, dynamic> e) =>
+          ParentChildAttendanceDataSchoolClass.fromJson(e)).toList() as M;
+    }
+    if (<ParentChildAttendanceDataDivision>[] is M) {
+      return data.map<ParentChildAttendanceDataDivision>((
+          Map<String, dynamic> e) =>
+          ParentChildAttendanceDataDivision.fromJson(e)).toList() as M;
     }
     if (<StudentdataEntity>[] is M) {
       return data.map<StudentdataEntity>((Map<String, dynamic> e) =>
@@ -252,11 +310,31 @@ class JsonConvertClassCollection {
     (ExamlistData).toString(): ExamlistData.fromJson,
     (ExamlistDataSchoolClass).toString(): ExamlistDataSchoolClass.fromJson,
     (ExamlistDataDivision).toString(): ExamlistDataDivision.fromJson,
+    (FeeCollectionEntity).toString(): FeeCollectionEntity.fromJson,
+    (FeeCollectionData).toString(): FeeCollectionData.fromJson,
+    (FeeCollectionDataStudent).toString(): FeeCollectionDataStudent.fromJson,
+    (FeeCollectionDataParentUser).toString(): FeeCollectionDataParentUser
+        .fromJson,
     (HomeWorkListEntity).toString(): HomeWorkListEntity.fromJson,
     (HomeWorkListData).toString(): HomeWorkListData.fromJson,
     (HomeWorkListDataSchoolClass).toString(): HomeWorkListDataSchoolClass
         .fromJson,
     (HomeWorkListDataDivision).toString(): HomeWorkListDataDivision.fromJson,
+    (ImportantNotesEntity).toString(): ImportantNotesEntity.fromJson,
+    (ImportantNotesData).toString(): ImportantNotesData.fromJson,
+    (ImportantNotesDataSchoolClass).toString(): ImportantNotesDataSchoolClass
+        .fromJson,
+    (ImportantNotesDataDivision).toString(): ImportantNotesDataDivision
+        .fromJson,
+    (ParentChildAttendanceEntity).toString(): ParentChildAttendanceEntity
+        .fromJson,
+    (ParentChildAttendanceData).toString(): ParentChildAttendanceData.fromJson,
+    (ParentChildAttendanceDataStudent)
+        .toString(): ParentChildAttendanceDataStudent.fromJson,
+    (ParentChildAttendanceDataSchoolClass)
+        .toString(): ParentChildAttendanceDataSchoolClass.fromJson,
+    (ParentChildAttendanceDataDivision)
+        .toString(): ParentChildAttendanceDataDivision.fromJson,
     (StudentdataEntity).toString(): StudentdataEntity.fromJson,
     (StudentdataData).toString(): StudentdataData.fromJson,
     (StudentdataDataSchoolClass).toString(): StudentdataDataSchoolClass

@@ -12,6 +12,9 @@ class ApiMethodeCredentials{
   static String classmeetinglist="class-meetings/list";
   static String examlist="exams/upcoming";
   static String homeworks="homeworks/list";
+  static String important_list="importantnotes/list";
+  static String getFees="fee-collection/list";
+  static String attendancelist="attendance/list";
 
 
 

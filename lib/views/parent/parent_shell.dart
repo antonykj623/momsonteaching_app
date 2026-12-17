@@ -1,5 +1,6 @@
 
 import 'package:flutter/material.dart';
+import 'package:momsonteaching_app/views/parent/parentProfile.dart';
 import 'package:momsonteaching_app/views/utilities/utils.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 
@@ -85,6 +86,28 @@ class _ParentShellState extends State<ParentShell> {
   }
 
   Future<void> _logout() async {
+    final bool? shouldLogout = await showDialog<bool>(
+      context: context,
+      builder: (dialogContext) {
+        return AlertDialog(
+          title: const Text('Logout'),
+          content: const Text('Are you sure you want to log out?'),
+          actions: [
+            TextButton(
+              onPressed: () => Navigator.of(dialogContext).pop(false),
+              child: const Text('Cancel'),
+            ),
+            ElevatedButton(
+              onPressed: () => Navigator.of(dialogContext).pop(true),
+              child: const Text('Logout'),
+            ),
+          ],
+        );
+      },
+    );
+
+    if (shouldLogout != true || !mounted) return;
+
     final prefs = await SharedPreferences.getInstance();
     await prefs.remove(Utils.token_key);
     await prefs.remove(Utils.user_type);
@@ -124,6 +147,19 @@ class _ParentShellState extends State<ParentShell> {
           //     );
           //   },
           // ),
+
+          IconButton(
+            icon:  Icon(Icons.person,color: Colors.white,),
+            onPressed: (){
+
+              Navigator.pushReplacement(
+                context,
+                MaterialPageRoute(
+                  builder: (context) =>  ParentProfileScreen(), // or TeacherShell(), ParentShell(), AdminShell()
+                ),
+              );
+            },
+          ),
 
           IconButton(
             icon:  Icon(Icons.chat_bubble_outline,color: Colors.white,),

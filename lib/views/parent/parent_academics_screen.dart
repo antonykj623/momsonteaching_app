@@ -1,36 +1,12 @@
 import 'package:flutter/material.dart';
+import 'package:intl/intl.dart';
+import 'package:url_launcher/url_launcher.dart';
 
-class StaticTestResultItem {
-  final String studentId;
-  final String subject;
-  final String topic;
-  final String feedback;
-  final int marksObtained;
-  final int totalMarks;
-
-  const StaticTestResultItem({
-    required this.studentId,
-    required this.subject,
-    required this.topic,
-    required this.feedback,
-    required this.marksObtained,
-    required this.totalMarks,
-  });
-}
-
-class StaticStudyNoteItem {
-  final String studentId;
-  final String subject;
-  final String topic;
-  final String fileName;
-
-  const StaticStudyNoteItem({
-    required this.studentId,
-    required this.subject,
-    required this.topic,
-    required this.fileName,
-  });
-}
+import '../../data/model_datas/important_notes_entity.dart';
+import '../../data/model_datas/studentdata_entity.dart';
+import '../../data/services/StudentServices.dart';
+import '../utilities/apicredentials.dart';
+import '../utilities/utils.dart';
 
 class ParentAcademicsScreen extends StatefulWidget {
   final String? studentId;
@@ -47,102 +23,279 @@ class ParentAcademicsScreen extends StatefulWidget {
 }
 
 class _ParentAcademicsScreenState extends State<ParentAcademicsScreen> {
-  final List<StaticTestResultItem> _tests = const [
-    StaticTestResultItem(
-      studentId: 'S-01',
-      subject: 'Mathematics',
-      topic: 'Unit Test 1 — Fractions & Decimals',
-      feedback: 'Strong calculation speed; double-check word problems.',
-      marksObtained: 23,
-      totalMarks: 25,
-    ),
-    StaticTestResultItem(
-      studentId: 'S-01',
-      subject: 'English',
-      topic: 'Reading Comprehension & Grammar',
-      feedback: 'Clear answers and neat handwriting.',
-      marksObtained: 21,
-      totalMarks: 25,
-    ),
-  ];
+  final List<StudentdataData> studentdata = [];
+  final List<ImportantNotesData> importantNotesList = [];
 
-  final List<StaticStudyNoteItem> _notes = const [
-    StaticStudyNoteItem(
-      studentId: 'S-01',
-      subject: 'Mathematics',
-      topic: 'Decimals Quick Revision Sheet',
-      fileName: 'decimals_revision_notes.pdf',
-    ),
-    StaticStudyNoteItem(
-      studentId: 'S-01',
-      subject: 'Science',
-      topic: 'Photosynthesis Summary & Diagrams',
-      fileName: 'photosynthesis_notes.pdf',
-    ),
-  ];
+  StudentdataData? _selectedStudent;
+  bool _isLoaderShowing = false;
 
-  List<StaticTestResultItem> get _filteredTests {
-    if (widget.studentId == null || widget.studentId!.isEmpty) {
-      return _tests;
-    }
-    final matching =
-    _tests.where((item) => item.studentId == widget.studentId).toList();
-    return matching.isNotEmpty ? matching : _tests;
+  void _showLoader() {
+    if (!mounted || _isLoaderShowing) return;
+    _isLoaderShowing = true;
+    Utils().showLoaderDialog(context);
   }
 
-  List<StaticStudyNoteItem> get _filteredNotes {
-    if (widget.studentId == null || widget.studentId!.isEmpty) {
-      return _notes;
+  void _hideLoader() {
+    if (!_isLoaderShowing) return;
+    _isLoaderShowing = false;
+    if (mounted) {
+      Navigator.of(context, rootNavigator: true).pop();
     }
-    final matching =
-    _notes.where((item) => item.studentId == widget.studentId).toList();
-    return matching.isNotEmpty ? matching : _notes;
+  }
+
+  Future<void> getParentChildren() async {
+    _showLoader();
+
+    try {
+      final StudentdataEntity studentdataEntity =
+      await StudentService().getChildrenData();
+      _hideLoader();
+
+      if (!mounted) return;
+
+      final List<StudentdataData> fetchedStudents =
+          studentdataEntity.data ?? [];
+
+      if (studentdataEntity.success && fetchedStudents.isNotEmpty) {
+        setState(() {
+          studentdata
+            ..clear()
+            ..addAll(fetchedStudents);
+          _selectedStudent = studentdata.first;
+        });
+
+        await getImportantNotesData();
+      }
+    } catch (e) {
+      debugPrint('getParentChildren error: $e');
+      _hideLoader();
+    }
+  }
+
+  Future<void> getImportantNotesData() async {
+    final StudentdataData? student = _selectedStudent;
+    if (student == null) return;
+
+    _showLoader();
+
+    try {
+      final String classId = student.classid?.toString() ?? '';
+      final String divisionId = student.division?.toString() ?? '';
+      final String studentId = student.id?.toString() ?? '';
+
+      final List<ImportantNotesData> combinedNotes = [];
+
+      if (divisionId.isNotEmpty && classId.isNotEmpty) {
+        final ImportantNotesEntity divisionEntity = await StudentService()
+            .getImportantNotesByDivision(divisionId, classId);
+        if (divisionEntity.success &&
+            divisionEntity.data != null &&
+            divisionEntity.data!.isNotEmpty) {
+          combinedNotes.addAll(divisionEntity.data!);
+        }
+      }
+
+      if (studentId.isNotEmpty) {
+        final ImportantNotesEntity studentEntity =
+        await StudentService().getImportantNotesByStudent(studentId);
+        if (studentEntity.success &&
+            studentEntity.data != null &&
+            studentEntity.data!.isNotEmpty) {
+          combinedNotes.addAll(studentEntity.data!);
+        }
+      }
+
+      final Set<String> seenIds = <String>{};
+      final List<ImportantNotesData> uniqueNotes = [];
+      for (final item in combinedNotes) {
+        final String? itemId = item.id?.toString();
+        if (itemId != null && itemId.isNotEmpty) {
+          if (seenIds.add(itemId)) {
+            uniqueNotes.add(item);
+          }
+        } else {
+          uniqueNotes.add(item);
+        }
+      }
+
+      _hideLoader();
+
+      if (!mounted) return;
+      setState(() {
+        importantNotesList
+          ..clear()
+          ..addAll(uniqueNotes);
+      });
+    } catch (e) {
+      debugPrint('getImportantNotesData error: $e');
+      _hideLoader();
+    }
+  }
+
+  Future<void> openAttachmentUrl(BuildContext context, String rawUrl) async {
+    final Uri? uri = Uri.tryParse(rawUrl.trim());
+    if (uri == null || !uri.hasScheme) return;
+
+    try {
+      final bool launched = await launchUrl(
+        uri,
+        mode: LaunchMode.externalApplication,
+      );
+      if (!launched && context.mounted) {
+        ScaffoldMessenger.of(context).showSnackBar(
+          const SnackBar(content: Text('Could not open attachment link')),
+        );
+      }
+    } catch (e) {
+      debugPrint('launchUrl error: $e');
+      if (context.mounted) {
+        ScaffoldMessenger.of(context).showSnackBar(
+          const SnackBar(content: Text('Unable to open attachment')),
+        );
+      }
+    }
+  }
+
+  @override
+  void initState() {
+    super.initState();
+    WidgetsBinding.instance.addPostFrameCallback((_) {
+      if (mounted) {
+        getParentChildren();
+      }
+    });
   }
 
   @override
   Widget build(BuildContext context) {
-    final tests = _filteredTests;
-    final notes = _filteredNotes;
+    final String activeChildName =
+        _selectedStudent?.name?.toString() ?? widget.childName;
 
     return ListView(
       padding: const EdgeInsets.all(16),
       children: [
+        if (studentdata.isNotEmpty)
+          DropdownButtonFormField<StudentdataData>(
+            value: _selectedStudent,
+            decoration: const InputDecoration(
+              labelText: 'Select Student',
+              prefixIcon: Icon(Icons.person_outline),
+              border: OutlineInputBorder(),
+            ),
+            items: studentdata
+                .map(
+                  (student) => DropdownMenuItem<StudentdataData>(
+                value: student,
+                child: Text(student.name?.toString() ?? ''),
+              ),
+            )
+                .toList(),
+            onChanged: (StudentdataData? newValue) {
+              if (newValue == null || newValue == _selectedStudent) return;
+              setState(() {
+                _selectedStudent = newValue;
+              });
+              getImportantNotesData();
+            },
+          ),
+        const SizedBox(height: 16),
         Text(
-          'Test Results — ${widget.childName}',
+          'Study Materials & Notes — $activeChildName',
           style: const TextStyle(fontSize: 18, fontWeight: FontWeight.bold),
         ),
         const SizedBox(height: 8),
-        ...tests.map(
-              (t) => Card(
-            child: ListTile(
-              title: Text('${t.subject}: ${t.topic}'),
-              subtitle: Text(t.feedback),
-              trailing: Text(
-                '${t.marksObtained}/${t.totalMarks}',
-                style: const TextStyle(
-                  fontWeight: FontWeight.bold,
-                  fontSize: 16,
-                ),
+        if (importantNotesList.isEmpty)
+          const Padding(
+            padding: EdgeInsets.symmetric(vertical: 24),
+            child: Center(
+              child: Text(
+                'No study materials or important notes found.',
+                style: TextStyle(color: Colors.grey),
               ),
             ),
+          )
+        else
+          ListView.builder(
+            shrinkWrap: true,
+            physics: const NeverScrollableScrollPhysics(),
+            itemCount: importantNotesList.length,
+            itemBuilder: (context, index) {
+              final item = importantNotesList[index];
+
+              final String className = item.schoolClass?.name?.toString() ?? '';
+              final String divisionName = item.division?.name?.toString() ?? '';
+              final String classLabel = [className, divisionName]
+                  .where((part) => part.trim().isNotEmpty)
+                  .join(' - ');
+
+              final DateTime? parsedCreated = item.createdAt != null
+                  ? DateTime.tryParse(item.createdAt.toString())?.toLocal()
+                  : null;
+              final String formattedDate = parsedCreated != null
+                  ? DateFormat('dd MMM yyyy, hh:mm a').format(parsedCreated)
+                  : (item.createdAt?.toString() ?? '');
+
+              final String filePath = item.files?.toString().trim() ?? '';
+              final String rootUrl = ApiMethodeCredentials.baseurl
+                  .replaceFirst(RegExp(r'/api/?$'), '/');
+              final String fullFileUrl = filePath.isEmpty
+                  ? ''
+                  : (filePath.startsWith('http')
+                  ? filePath
+                  : '${rootUrl}storage/$filePath');
+
+              return Card(
+                margin: const EdgeInsets.only(bottom: 12),
+                child: Padding(
+                  padding: const EdgeInsets.all(14),
+                  child: Column(
+                    crossAxisAlignment: CrossAxisAlignment.start,
+                    children: [
+                      Text(
+                        item.title?.toString() ?? 'Untitled Note',
+                        style: const TextStyle(
+                          fontSize: 16,
+                          fontWeight: FontWeight.bold,
+                        ),
+                      ),
+                      if (classLabel.isNotEmpty) ...[
+                        const SizedBox(height: 4),
+                        Text(
+                          'Class: $classLabel',
+                          style: const TextStyle(
+                            fontSize: 13,
+                            fontWeight: FontWeight.w500,
+                          ),
+                        ),
+                      ],
+                      if (formattedDate.isNotEmpty) ...[
+                        const SizedBox(height: 2),
+                        Text(
+                          formattedDate,
+                          style:
+                          const TextStyle(fontSize: 12, color: Colors.grey),
+                        ),
+                      ],
+                      if (item.description != null &&
+                          item.description.toString().trim().isNotEmpty) ...[
+                        const SizedBox(height: 8),
+                        Text(item.description.toString()),
+                      ],
+                      if (fullFileUrl.isNotEmpty) ...[
+                        const SizedBox(height: 10),
+                        OutlinedButton.icon(
+                          icon: const Icon(Icons.attach_file),
+                          label: const Text('View Attachment'),
+                          onPressed: () =>
+                              openAttachmentUrl(context, fullFileUrl),
+                        ),
+                      ],
+                    ],
+                  ),
+                ),
+              );
+            },
           ),
-        ),
-        const SizedBox(height: 20),
-        Text(
-          'Study Materials & Notes — ${widget.childName}',
-          style: const TextStyle(fontSize: 18, fontWeight: FontWeight.bold),
-        ),
-        const SizedBox(height: 8),
-        ...notes.map(
-              (n) => Card(
-            child: ListTile(
-              leading: const Icon(Icons.picture_as_pdf, color: Colors.red),
-              title: Text(n.topic),
-              subtitle: Text('${n.subject} • ${n.fileName}'),
-              trailing: const Icon(Icons.download),
-            ),
-          ),
-        ),
       ],
     );
   }

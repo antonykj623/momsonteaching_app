@@ -116,6 +116,7 @@ class _LoginScreenState extends State<LoginScreen> {
                               prefs.setString(Utils.user_type, userentity.data!.user!.userType.toString());
 
                               prefs.setString(Utils.user_id, userentity.data!.user!.id.toString());
+                              prefs.setString(Utils.user_email, userentity.data!.user!.email.toString());
                               if(userentity.data!.user!.userType==1)
                                 {
 

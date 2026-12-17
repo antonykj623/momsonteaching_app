@@ -2,15 +2,13 @@ import 'dart:io';
 import 'dart:typed_data';
 import 'package:flutter/material.dart';
 import 'package:image_picker/image_picker.dart';
+import 'package:momsonteaching_app/data/model_datas/home_work_list_entity.dart';
 import 'package:pdf/widgets.dart' as pw;
 import 'package:path_provider/path_provider.dart';
-import 'package:provider/provider.dart';
-import '../../data/models/homework_model.dart';
-import '../../logic/homework_provider.dart';
 
 /// Multi-Page Homework Scanner & Single Combined PDF Generator
 class HomeworkScannerScreen extends StatefulWidget {
-  final HomeworkModel homework;
+  final HomeWorkListData homework;
   const HomeworkScannerScreen({super.key, required this.homework});
 
   @override
@@ -48,22 +46,19 @@ class _HomeworkScannerScreenState extends State<HomeworkScannerScreen> {
       }
 
       final dir = await getApplicationDocumentsDirectory();
-      final outPath = '${dir.path}/HW_${widget.homework.id}_${DateTime.now().millisecondsSinceEpoch}.pdf';
+      final outPath =
+          '${dir.path}/HW_${widget.homework.id}_${DateTime.now().millisecondsSinceEpoch}.pdf';
       final file = File(outPath);
       await file.writeAsBytes(await pdf.save());
 
       if (!mounted) return;
-      final success = context.read<HomeworkProvider>().submitOrReplaceHomework(widget.homework.id, outPath);
-      if (success) {
-        Navigator.pop(context);
-        ScaffoldMessenger.of(context).showSnackBar(
-          SnackBar(content: Text('Compiled ${_pages.length} page(s) into 1 PDF & submitted!')),
-        );
-      } else {
-        ScaffoldMessenger.of(context).showSnackBar(
-          const SnackBar(content: Text('Submission locked because the deadline has passed.')),
-        );
-      }
+      Navigator.pop(context, file);
+    } catch (e) {
+      debugPrint('Error compiling homework PDF: $e');
+      if (!mounted) return;
+      ScaffoldMessenger.of(context).showSnackBar(
+        const SnackBar(content: Text('Failed to compile PDF. Please try again.')),
+      );
     } finally {
       if (mounted) setState(() => _isGenerating = false);
     }
@@ -99,27 +94,36 @@ class _HomeworkScannerScreenState extends State<HomeworkScannerScreen> {
           ),
           Expanded(
             child: _pages.isEmpty
-                ? const Center(child: Text('No pages scanned yet. Capture pages to combine into 1 PDF.'))
+                ? const Center(
+              child: Text(
+                'No pages scanned yet. Capture pages to combine into 1 PDF.',
+              ),
+            )
                 : ReorderableListView.builder(
-                    itemCount: _pages.length,
-                    onReorder: (oldIndex, newIndex) {
-                      setState(() {
-                        if (newIndex > oldIndex) newIndex -= 1;
-                        final item = _pages.removeAt(oldIndex);
-                        _pages.insert(newIndex, item);
-                      });
-                    },
-                    itemBuilder: (ctx, idx) => ListTile(
-                      key: ValueKey(_pages[idx].path),
-                      leading: Image.file(File(_pages[idx].path), width: 48, height: 48, fit: BoxFit.cover),
-                      title: Text('Page ${idx + 1}'),
-                      subtitle: const Text('Drag to reorder'),
-                      trailing: IconButton(
-                        icon: const Icon(Icons.delete, color: Colors.red),
-                        onPressed: () => setState(() => _pages.removeAt(idx)),
-                      ),
-                    ),
-                  ),
+              itemCount: _pages.length,
+              onReorder: (oldIndex, newIndex) {
+                setState(() {
+                  if (newIndex > oldIndex) newIndex -= 1;
+                  final item = _pages.removeAt(oldIndex);
+                  _pages.insert(newIndex, item);
+                });
+              },
+              itemBuilder: (ctx, idx) => ListTile(
+                key: ValueKey(_pages[idx].path),
+                leading: Image.file(
+                  File(_pages[idx].path),
+                  width: 48,
+                  height: 48,
+                  fit: BoxFit.cover,
+                ),
+                title: Text('Page ${idx + 1}'),
+                subtitle: const Text('Drag to reorder'),
+                trailing: IconButton(
+                  icon: const Icon(Icons.delete, color: Colors.red),
+                  onPressed: () => setState(() => _pages.removeAt(idx)),
+                ),
+              ),
+            ),
           ),
           Padding(
             padding: const EdgeInsets.all(16),
@@ -127,7 +131,14 @@ class _HomeworkScannerScreenState extends State<HomeworkScannerScreen> {
               width: double.infinity,
               child: ElevatedButton.icon(
                 icon: _isGenerating
-                    ? const SizedBox(width: 18, height: 18, child: CircularProgressIndicator(color: Colors.white, strokeWidth: 2))
+                    ? const SizedBox(
+                  width: 18,
+                  height: 18,
+                  child: CircularProgressIndicator(
+                    color: Colors.white,
+                    strokeWidth: 2,
+                  ),
+                )
                     : const Icon(Icons.picture_as_pdf),
                 label: Text('Combine (${_pages.length} Pages) & Submit PDF'),
                 onPressed: _pages.isEmpty || _isGenerating ? null : _compileAndSubmitPdf,
