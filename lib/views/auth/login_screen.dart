@@ -7,6 +7,8 @@ import 'package:provider/provider.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 import '../../data/models/user_model.dart';
 import '../../logic/auth_provider.dart';
+import '../admin/admin_shell.dart';
+import '../teacher/teacher_shell.dart';
 
 class LoginScreen extends StatefulWidget {
   const LoginScreen({super.key});
@@ -119,12 +121,31 @@ class _LoginScreenState extends State<LoginScreen> {
                               prefs.setString(Utils.user_email, userentity.data!.user!.email.toString());
                               if(userentity.data!.user!.userType==1)
                                 {
-
+                                  Navigator.pushReplacement(
+                                    context,
+                                    MaterialPageRoute(
+                                      builder: (context) =>  AdminShell(), // or TeacherShell(), ParentShell(), AdminShell()
+                                    ),
+                                  );
                                 }
                               else if(userentity.data!.user!.userType==2){
 
+                                Navigator.pushReplacement(
+                                  context,
+                                  MaterialPageRoute(
+                                    builder: (context) =>  AdminShell(), // or TeacherShell(), ParentShell(), AdminShell()
+                                  ),
+                                );
                               }
                               else if(userentity.data!.user!.userType==3){
+
+
+                                Navigator.pushReplacement(
+                                  context,
+                                  MaterialPageRoute(
+                                    builder: (context) =>  TeacherShell(), // or TeacherShell(), ParentShell(), AdminShell()
+                                  ),
+                                );
 
                               }
                               else if(userentity.data!.user!.userType==4){
