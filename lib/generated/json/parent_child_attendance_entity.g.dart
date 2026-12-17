@@ -163,6 +163,30 @@ ParentChildAttendanceDataStudent $ParentChildAttendanceDataStudentFromJson(
   if (name != null) {
     parentChildAttendanceDataStudent.name = name;
   }
+  final int? classId = jsonConvert.convert<int>(json['class']);
+  if (classId != null) {
+    parentChildAttendanceDataStudent.classId = classId;
+  }
+  final int? division = jsonConvert.convert<int>(json['division']);
+  if (division != null) {
+    parentChildAttendanceDataStudent.division = division;
+  }
+  final int? parentId = jsonConvert.convert<int>(json['parent_id']);
+  if (parentId != null) {
+    parentChildAttendanceDataStudent.parentId = parentId;
+  }
+  final int? status = jsonConvert.convert<int>(json['status']);
+  if (status != null) {
+    parentChildAttendanceDataStudent.status = status;
+  }
+  final String? createdAt = jsonConvert.convert<String>(json['created_at']);
+  if (createdAt != null) {
+    parentChildAttendanceDataStudent.createdAt = createdAt;
+  }
+  final String? updatedAt = jsonConvert.convert<String>(json['updated_at']);
+  if (updatedAt != null) {
+    parentChildAttendanceDataStudent.updatedAt = updatedAt;
+  }
   return parentChildAttendanceDataStudent;
 }
 
@@ -171,6 +195,12 @@ Map<String, dynamic> $ParentChildAttendanceDataStudentToJson(
   final Map<String, dynamic> data = <String, dynamic>{};
   data['id'] = entity.id;
   data['name'] = entity.name;
+  data['class'] = entity.classId;
+  data['division'] = entity.division;
+  data['parent_id'] = entity.parentId;
+  data['status'] = entity.status;
+  data['created_at'] = entity.createdAt;
+  data['updated_at'] = entity.updatedAt;
   return data;
 }
 
@@ -178,10 +208,22 @@ extension ParentChildAttendanceDataStudentExtension on ParentChildAttendanceData
   ParentChildAttendanceDataStudent copyWith({
     int? id,
     String? name,
+    int? classId,
+    int? division,
+    int? parentId,
+    int? status,
+    String? createdAt,
+    String? updatedAt,
   }) {
     return ParentChildAttendanceDataStudent()
       ..id = id ?? this.id
-      ..name = name ?? this.name;
+      ..name = name ?? this.name
+      ..classId = classId ?? this.classId
+      ..division = division ?? this.division
+      ..parentId = parentId ?? this.parentId
+      ..status = status ?? this.status
+      ..createdAt = createdAt ?? this.createdAt
+      ..updatedAt = updatedAt ?? this.updatedAt;
   }
 }
 

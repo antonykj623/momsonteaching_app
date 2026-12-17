@@ -15,6 +15,7 @@ class ApiMethodeCredentials{
   static String important_list="importantnotes/list";
   static String getFees="fee-collection/list";
   static String attendancelist="attendance/list";
+  static String marklist="mark-list/list";
 
 
 

@@ -13,6 +13,7 @@ import '../../views/utilities/utils.dart';
 import '../model_datas/classmeeting_entity.dart';
 import '../model_datas/fee_collection_entity.dart';
 import '../model_datas/important_notes_entity.dart';
+import '../model_datas/mark_list_entity.dart';
 import '../web/api_helper.dart';
 
 class StudentService{
@@ -280,22 +281,113 @@ String date_conduct=Utils().getCurrentDateYmd();
   }
 
   Future<ParentChildAttendanceEntity> getAttendanceByStudent(
-      String studentId,
-      ) async {
+      String studentId, {
+        int? month,
+        int? year,
+      }) async {
     ParentChildAttendanceEntity attendanceEntity = ParentChildAttendanceEntity();
 
     try {
-      final String url =
-          '${ApiMethodeCredentials.baseurl}${ApiMethodeCredentials.attendancelist}'
-          '?student_id=${Uri.encodeComponent(studentId)}';
+      final Map<String, String> queryParams = {
+        'student_id': studentId,
+        if (month != null) 'month': month.toString(),
+        if (year != null) 'year': year.toString(),
+      };
 
-      final String response = await ApiHelper().getApiResponse(url);
+      final Uri uri = Uri.parse(
+        '${ApiMethodeCredentials.baseurl}${ApiMethodeCredentials.attendancelist}',
+      ).replace(queryParameters: queryParams);
+
+      final String response = await ApiHelper().getApiResponse(uri.toString());
       attendanceEntity = ParentChildAttendanceEntity.fromJson(jsonDecode(response));
       return attendanceEntity;
     } catch (e, stackTrace) {
       debugPrint('getAttendanceByStudent error: $e');
       debugPrint('$stackTrace');
       return attendanceEntity;
+    }
+  }
+
+  Future<ExamlistEntity> getExamsByStudent(
+      String studentId, {
+        int? year = 2026,
+      }) async {
+    ExamlistEntity examEntity = ExamlistEntity();
+
+    try {
+      final Map<String, String> queryParams = {
+        'student_id': studentId,
+        if (year != null) 'year': year.toString(),
+      };
+
+      final Uri uri = Uri.parse(
+        '${ApiMethodeCredentials.baseurl}${ApiMethodeCredentials.examlist}',
+      ).replace(queryParameters: queryParams);
+
+      final String response = await ApiHelper().getApiResponse(uri.toString());
+      examEntity = ExamlistEntity.fromJson(jsonDecode(response));
+      return examEntity;
+    } catch (e, stackTrace) {
+      debugPrint('getExamsByStudent error: $e');
+      debugPrint('$stackTrace');
+      return examEntity;
+    }
+  }
+
+  Future<ExamlistEntity> getExamsByClassAndDivision({
+    String? classId,
+    String? divisionId,
+    int? year = 2026,
+  }) async {
+    ExamlistEntity examEntity = ExamlistEntity();
+
+    try {
+      final Map<String, String> queryParams = {
+        if (classId != null && classId.trim().isNotEmpty)
+          'class_id': classId.trim(),
+        if (divisionId != null && divisionId.trim().isNotEmpty)
+          'division_id': divisionId.trim(),
+        if (year != null) 'year': year.toString(),
+      };
+
+      final Uri uri = Uri.parse(
+        '${ApiMethodeCredentials.baseurl}${ApiMethodeCredentials.examlist}',
+      ).replace(queryParameters: queryParams);
+
+      final String response = await ApiHelper().getApiResponse(uri.toString());
+      examEntity = ExamlistEntity.fromJson(jsonDecode(response));
+      return examEntity;
+    } catch (e, stackTrace) {
+      debugPrint('getExamsByClassAndDivision error: $e');
+      debugPrint('$stackTrace');
+      return examEntity;
+    }
+  }
+
+  Future<MarkListEntity> getMarkListByExam(
+      String examId, {
+        String? studentId,
+      }) async {
+    MarkListEntity markListEntity = MarkListEntity();
+
+    try {
+      final Map<String, String> queryParams = {
+        'exam_id': examId,
+        if (studentId != null && studentId.trim().isNotEmpty)
+          'student_id': studentId.trim(),
+      };
+
+      final Uri uri = Uri.parse(
+        '${ApiMethodeCredentials.baseurl}${ApiMethodeCredentials.marklist}',
+      ).replace(queryParameters: queryParams);
+
+      final String response = await ApiHelper().getApiResponse(uri.toString());
+      markListEntity = MarkListEntity.fromJson(jsonDecode(response));
+      return markListEntity;
+    } catch (e, stackTrace) {
+      debugPrint('getMarkListByExam error: $e');
+      debugPrint('$stackTrace');
+      return markListEntity;
     }
   }
 

@@ -5,7 +5,7 @@ export 'package:momsonteaching_app/generated/json/parent_child_attendance_entity
 
 @JsonSerializable()
 class ParentChildAttendanceEntity {
-	bool? success = false;
+	bool success = false;
 	String? message = '';
 	List<ParentChildAttendanceData>? data = [];
 

@@ -9,6 +9,7 @@ import 'package:momsonteaching_app/data/model_datas/examlist_entity.dart';
 import 'package:momsonteaching_app/data/model_datas/fee_collection_entity.dart';
 import 'package:momsonteaching_app/data/model_datas/home_work_list_entity.dart';
 import 'package:momsonteaching_app/data/model_datas/important_notes_entity.dart';
+import 'package:momsonteaching_app/data/model_datas/mark_list_entity.dart';
 import 'package:momsonteaching_app/data/model_datas/parent_child_attendance_entity.dart';
 import 'package:momsonteaching_app/data/model_datas/studentdata_entity.dart';
 import 'package:momsonteaching_app/data/model_datas/user_entity.dart';
@@ -169,14 +170,6 @@ class JsonConvert {
       return data.map<ExamlistData>((Map<String, dynamic> e) =>
           ExamlistData.fromJson(e)).toList() as M;
     }
-    if (<ExamlistDataSchoolClass>[] is M) {
-      return data.map<ExamlistDataSchoolClass>((Map<String, dynamic> e) =>
-          ExamlistDataSchoolClass.fromJson(e)).toList() as M;
-    }
-    if (<ExamlistDataDivision>[] is M) {
-      return data.map<ExamlistDataDivision>((Map<String, dynamic> e) =>
-          ExamlistDataDivision.fromJson(e)).toList() as M;
-    }
     if (<FeeCollectionEntity>[] is M) {
       return data.map<FeeCollectionEntity>((Map<String, dynamic> e) =>
           FeeCollectionEntity.fromJson(e)).toList() as M;
@@ -224,6 +217,14 @@ class JsonConvert {
     if (<ImportantNotesDataDivision>[] is M) {
       return data.map<ImportantNotesDataDivision>((Map<String, dynamic> e) =>
           ImportantNotesDataDivision.fromJson(e)).toList() as M;
+    }
+    if (<MarkListEntity>[] is M) {
+      return data.map<MarkListEntity>((Map<String, dynamic> e) =>
+          MarkListEntity.fromJson(e)).toList() as M;
+    }
+    if (<MarkListData>[] is M) {
+      return data.map<MarkListData>((Map<String, dynamic> e) =>
+          MarkListData.fromJson(e)).toList() as M;
     }
     if (<ParentChildAttendanceEntity>[] is M) {
       return data.map<ParentChildAttendanceEntity>((Map<String, dynamic> e) =>
@@ -308,8 +309,6 @@ class JsonConvertClassCollection {
     (ClassmeetingDataDivision).toString(): ClassmeetingDataDivision.fromJson,
     (ExamlistEntity).toString(): ExamlistEntity.fromJson,
     (ExamlistData).toString(): ExamlistData.fromJson,
-    (ExamlistDataSchoolClass).toString(): ExamlistDataSchoolClass.fromJson,
-    (ExamlistDataDivision).toString(): ExamlistDataDivision.fromJson,
     (FeeCollectionEntity).toString(): FeeCollectionEntity.fromJson,
     (FeeCollectionData).toString(): FeeCollectionData.fromJson,
     (FeeCollectionDataStudent).toString(): FeeCollectionDataStudent.fromJson,
@@ -326,6 +325,8 @@ class JsonConvertClassCollection {
         .fromJson,
     (ImportantNotesDataDivision).toString(): ImportantNotesDataDivision
         .fromJson,
+    (MarkListEntity).toString(): MarkListEntity.fromJson,
+    (MarkListData).toString(): MarkListData.fromJson,
     (ParentChildAttendanceEntity).toString(): ParentChildAttendanceEntity
         .fromJson,
     (ParentChildAttendanceData).toString(): ParentChildAttendanceData.fromJson,
