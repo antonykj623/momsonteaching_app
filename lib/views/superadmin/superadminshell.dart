@@ -60,6 +60,12 @@ class _SuperAdminDashboardScreenState extends State<SuperAdminDashboardScreen> {
   String? _lastWorkingHoursQuerySummary;
   List<dynamic> _workingHourRecords = [];
 
+  // Admin list state (user_type = 2)
+  List<dynamic> _adminList = [];
+  bool _isLoadingAdmins = false;
+  bool _hasLoadedAdmins = false;
+  String? _adminsErrorMessage;
+
   @override
   void initState() {
     super.initState();
@@ -158,6 +164,47 @@ class _SuperAdminDashboardScreenState extends State<SuperAdminDashboardScreen> {
         .toString()
         .trim();
     return [email, mobile].where((s) => s.isNotEmpty).join(' • ');
+  }
+
+  String _adminId(dynamic item) {
+    if (item is Map) return (item['id'] ?? '').toString();
+    return (_safeRead(item, (d) => d.id) ?? '').toString();
+  }
+
+  String _adminName(dynamic item) {
+    if (item is Map) {
+      final String name = (item['name'] ?? '').toString().trim();
+      return name.isNotEmpty ? name : 'Admin #${_adminId(item)}';
+    }
+    final String name = (_safeRead(item, (d) => d.name) ?? '').toString().trim();
+    return name.isNotEmpty ? name : 'Admin #${_adminId(item)}';
+  }
+
+  String _adminSubtitle(dynamic item) {
+    final String email = (item is Map
+        ? (item['email'] ?? '')
+        : (_safeRead(item, (d) => d.email) ?? ''))
+        .toString()
+        .trim();
+    final String mobile = (item is Map
+        ? (item['mobile'] ?? '')
+        : (_safeRead(item, (d) => d.mobile) ?? ''))
+        .toString()
+        .trim();
+    return [email, mobile].where((s) => s.isNotEmpty).join(' • ');
+  }
+
+  bool _isAdminActive(dynamic item) {
+    final dynamic raw = item is Map
+        ? (item['status'] ?? item['is_active'] ?? 1)
+        : (_safeRead(item, (d) => d.status) ?? 1);
+    if (raw is bool) return raw;
+    if (raw is num) return raw != 0;
+    final String normalized = raw.toString().trim().toLowerCase();
+    if (normalized == '0' || normalized == 'inactive' || normalized == 'false') {
+      return false;
+    }
+    return true;
   }
 
   AttendanceStatus _recordAttendanceStatus(dynamic row) {
@@ -430,6 +477,38 @@ class _SuperAdminDashboardScreenState extends State<SuperAdminDashboardScreen> {
     }
   }
 
+  Future<void> _fetchAdmins() async {
+    setState(() {
+      _isLoadingAdmins = true;
+      _adminsErrorMessage = null;
+    });
+
+    try {
+      final TeachersListEntity entity =
+      await _superAdminServices.getAdminByType(userType: 2);
+      final List<dynamic> admins =
+          (_safeRead(entity, (d) => d.data) as List<dynamic>?) ?? const [];
+
+      if (!mounted) return;
+      setState(() {
+        _adminList = List<dynamic>.from(admins);
+        _hasLoadedAdmins = true;
+        _isLoadingAdmins = false;
+        if (admins.isEmpty) {
+          _adminsErrorMessage = 'No admin accounts found.';
+        }
+      });
+    } catch (e) {
+      debugPrint('_fetchAdmins error: $e');
+      if (!mounted) return;
+      setState(() {
+        _hasLoadedAdmins = true;
+        _isLoadingAdmins = false;
+        _adminsErrorMessage = 'Failed to load admin accounts.';
+      });
+    }
+  }
+
   Future<void> _pickAttendanceDate() async {
     final DateTime now = DateTime.now();
     final DateTime? picked = await showDatePicker(
@@ -594,6 +673,11 @@ class _SuperAdminDashboardScreenState extends State<SuperAdminDashboardScreen> {
     return '${formatted}h';
   }
 
+  String _adminsKpiValue() {
+    if (!_hasLoadedAdmins && _adminList.isEmpty) return '--';
+    return _adminList.length.toString();
+  }
+
   @override
   Widget build(BuildContext context) {
     return Scaffold(
@@ -734,7 +818,12 @@ class _SuperAdminDashboardScreenState extends State<SuperAdminDashboardScreen> {
           Icons.work_history,
           Colors.orange,
         ),
-        _kpiCard('Admins', '--', Icons.admin_panel_settings, Colors.blue),
+        _kpiCard(
+          'Admins',
+          _adminsKpiValue(),
+          Icons.admin_panel_settings,
+          Colors.blue,
+        ),
         _kpiCard('Fees Collected', '₹--', Icons.payments, Colors.teal),
       ],
     );
@@ -814,6 +903,10 @@ class _SuperAdminDashboardScreenState extends State<SuperAdminDashboardScreen> {
                     _teacherList.isEmpty &&
                     !_isLoadingTeachers) {
                   _fetchTeachers();
+                } else if (tab.$1 == SuperAdminSection.adminList &&
+                    !_hasLoadedAdmins &&
+                    !_isLoadingAdmins) {
+                  _fetchAdmins();
                 }
               },
             ),
@@ -1361,6 +1454,18 @@ class _SuperAdminDashboardScreenState extends State<SuperAdminDashboardScreen> {
   }
 
   Widget _buildAdminListCard() {
+    final String q = _searchQuery.trim().toLowerCase();
+    final List<dynamic> filteredAdmins = _adminList.where((admin) {
+      final bool isActive = _isAdminActive(admin);
+      if (_adminStatusFilter == 'Active' && !isActive) return false;
+      if (_adminStatusFilter == 'Inactive' && isActive) return false;
+
+      if (q.isEmpty) return true;
+      final String name = _adminName(admin).toLowerCase();
+      final String meta = _adminSubtitle(admin).toLowerCase();
+      return name.contains(q) || meta.contains(q);
+    }).toList();
+
     return Card(
       child: Padding(
         padding: const EdgeInsets.all(14),
@@ -1374,37 +1479,89 @@ class _SuperAdminDashboardScreenState extends State<SuperAdminDashboardScreen> {
                   'Admin List',
                   style: TextStyle(fontSize: 16, fontWeight: FontWeight.bold),
                 ),
-                DropdownButton<String>(
-                  value: _adminStatusFilter,
-                  items: const ['All', 'Active', 'Inactive']
-                      .map((s) => DropdownMenuItem(value: s, child: Text(s)))
-                      .toList(),
-                  onChanged: (v) {
-                    if (v != null) setState(() => _adminStatusFilter = v);
-                  },
+                Row(
+                  children: [
+                    DropdownButton<String>(
+                      value: _adminStatusFilter,
+                      items: const ['All', 'Active', 'Inactive']
+                          .map(
+                            (s) => DropdownMenuItem(value: s, child: Text(s)),
+                      )
+                          .toList(),
+                      onChanged: (v) {
+                        if (v != null) setState(() => _adminStatusFilter = v);
+                      },
+                    ),
+                    IconButton(
+                      tooltip: 'Reload admins',
+                      onPressed: _isLoadingAdmins ? null : _fetchAdmins,
+                      icon: const Icon(Icons.refresh, size: 20),
+                    ),
+                  ],
                 ),
               ],
             ),
             const SizedBox(height: 12),
-            Center(
-              child: Padding(
-                padding: const EdgeInsets.symmetric(vertical: 20),
-                child: Column(
-                  children: [
-                    Icon(
-                      Icons.people_outline,
-                      size: 36,
-                      color: Colors.grey.shade400,
-                    ),
-                    const SizedBox(height: 8),
-                    const Text(
-                      'Admin accounts will appear here.',
-                      style: TextStyle(fontSize: 13, color: Colors.grey),
-                    ),
-                  ],
+            if (_isLoadingAdmins)
+              const Padding(
+                padding: EdgeInsets.symmetric(vertical: 20),
+                child: Center(child: CircularProgressIndicator()),
+              )
+            else if (_adminsErrorMessage != null && _adminList.isEmpty)
+              Padding(
+                padding: const EdgeInsets.symmetric(vertical: 16),
+                child: Center(
+                  child: Text(
+                    _adminsErrorMessage!,
+                    style: const TextStyle(color: Colors.redAccent),
+                  ),
                 ),
-              ),
-            ),
+              )
+            else if (filteredAdmins.isEmpty)
+                Center(
+                  child: Padding(
+                    padding: const EdgeInsets.symmetric(vertical: 20),
+                    child: Column(
+                      children: [
+                        Icon(
+                          Icons.people_outline,
+                          size: 36,
+                          color: Colors.grey.shade400,
+                        ),
+                        const SizedBox(height: 8),
+                        const Text(
+                          'No matching admin accounts.',
+                          style: TextStyle(fontSize: 13, color: Colors.grey),
+                        ),
+                      ],
+                    ),
+                  ),
+                )
+              else
+                ...filteredAdmins.map((admin) {
+                  final bool isActive = _isAdminActive(admin);
+                  final String subtitle = _adminSubtitle(admin);
+                  return ListTile(
+                    contentPadding: EdgeInsets.zero,
+                    leading: CircleAvatar(
+                      backgroundColor: Colors.blue.withValues(alpha: 0.14),
+                      child: const Icon(
+                        Icons.admin_panel_settings,
+                        color: Colors.blue,
+                        size: 18,
+                      ),
+                    ),
+                    title: Text(_adminName(admin)),
+                    subtitle: subtitle.isNotEmpty
+                        ? Text(subtitle)
+                        : Text('ID #${_adminId(admin)}'),
+                    trailing: Chip(
+                      backgroundColor: (isActive ? Colors.green : Colors.grey)
+                          .withValues(alpha: 0.14),
+                      label: Text(isActive ? 'Active' : 'Inactive'),
+                    ),
+                  );
+                }),
           ],
         ),
       ),

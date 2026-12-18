@@ -113,6 +113,28 @@ class Superadminservices {
     }
   }
 
+  Future<TeachersListEntity> getAdminByType({int userType = 2}) async {
+    TeachersListEntity entity = TeachersListEntity();
+
+    try {
+      final String baseUrl = ApiMethodeCredentials.baseurl.endsWith('/')
+          ? ApiMethodeCredentials.baseurl
+          : '${ApiMethodeCredentials.baseurl}/';
+      final Uri uri = Uri.parse('${baseUrl}user/getUserbyType/$userType');
+      final String response = await ApiHelper().getApiResponse(uri.toString());
+      final dynamic decoded = jsonDecode(response);
+
+      if (decoded is Map<String, dynamic>) {
+        entity = TeachersListEntity.fromJson(decoded);
+      }
+      return entity;
+    } catch (e, stackTrace) {
+      debugPrint('getTeachersByType error: $e');
+      debugPrint('$stackTrace');
+      return entity;
+    }
+  }
+
   Future<WorkingHourReportEntity> getTeacherWorkingHours({
     required String teacherId,
     required int year,
