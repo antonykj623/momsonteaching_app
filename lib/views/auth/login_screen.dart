@@ -8,6 +8,7 @@ import 'package:shared_preferences/shared_preferences.dart';
 import '../../data/models/user_model.dart';
 import '../../logic/auth_provider.dart';
 import '../admin/admin_shell.dart';
+import '../superadmin/superadminshell.dart';
 import '../teacher/teacher_shell.dart';
 
 class LoginScreen extends StatefulWidget {
@@ -124,7 +125,7 @@ class _LoginScreenState extends State<LoginScreen> {
                                   Navigator.pushReplacement(
                                     context,
                                     MaterialPageRoute(
-                                      builder: (context) =>  AdminShell(), // or TeacherShell(), ParentShell(), AdminShell()
+                                      builder: (context) =>  SuperAdminDashboardScreen(), // or TeacherShell(), ParentShell(), AdminShell()
                                     ),
                                   );
                                 }

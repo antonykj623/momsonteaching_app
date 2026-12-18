@@ -16,6 +16,10 @@ class ApiMethodeCredentials{
   static String getFees="fee-collection/list";
   static String attendancelist="attendance/list";
   static String marklist="mark-list/list";
+  static String divisionlist="divisions/list";
+  static String classlist="school-classes/list";
+  static String getUserType="user/getUserbyType/";
+  static String teaching_hours="api/teacher-working-hours/list";
 
 
 

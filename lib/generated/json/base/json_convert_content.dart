@@ -13,6 +13,11 @@ import 'package:momsonteaching_app/data/model_datas/mark_list_entity.dart';
 import 'package:momsonteaching_app/data/model_datas/parent_child_attendance_entity.dart';
 import 'package:momsonteaching_app/data/model_datas/studentdata_entity.dart';
 import 'package:momsonteaching_app/data/model_datas/user_entity.dart';
+import 'package:momsonteaching_app/data/super_admin_model/class_list_entity.dart';
+import 'package:momsonteaching_app/data/super_admin_model/division_list_entity.dart';
+import 'package:momsonteaching_app/data/super_admin_model/s_admin_attendance_report_entity.dart';
+import 'package:momsonteaching_app/data/super_admin_model/teachers_list_entity.dart';
+import 'package:momsonteaching_app/data/super_admin_model/working_hour_report_entity.dart';
 
 JsonConvert jsonConvert = JsonConvert();
 
@@ -281,6 +286,74 @@ class JsonConvert {
       return data.map<UserDataUser>((Map<String, dynamic> e) =>
           UserDataUser.fromJson(e)).toList() as M;
     }
+    if (<ClassListEntity>[] is M) {
+      return data.map<ClassListEntity>((Map<String, dynamic> e) =>
+          ClassListEntity.fromJson(e)).toList() as M;
+    }
+    if (<ClassListData>[] is M) {
+      return data.map<ClassListData>((Map<String, dynamic> e) =>
+          ClassListData.fromJson(e)).toList() as M;
+    }
+    if (<DivisionListEntity>[] is M) {
+      return data.map<DivisionListEntity>((Map<String, dynamic> e) =>
+          DivisionListEntity.fromJson(e)).toList() as M;
+    }
+    if (<DivisionListData>[] is M) {
+      return data.map<DivisionListData>((Map<String, dynamic> e) =>
+          DivisionListData.fromJson(e)).toList() as M;
+    }
+    if (<DivisionListDataSchoolClass>[] is M) {
+      return data.map<DivisionListDataSchoolClass>((Map<String, dynamic> e) =>
+          DivisionListDataSchoolClass.fromJson(e)).toList() as M;
+    }
+    if (<SAdminAttendanceReportEntity>[] is M) {
+      return data.map<SAdminAttendanceReportEntity>((Map<String, dynamic> e) =>
+          SAdminAttendanceReportEntity.fromJson(e)).toList() as M;
+    }
+    if (<SAdminAttendanceReportData>[] is M) {
+      return data.map<SAdminAttendanceReportData>((Map<String, dynamic> e) =>
+          SAdminAttendanceReportData.fromJson(e)).toList() as M;
+    }
+    if (<SAdminAttendanceReportDataStudent>[] is M) {
+      return data.map<SAdminAttendanceReportDataStudent>((
+          Map<String, dynamic> e) =>
+          SAdminAttendanceReportDataStudent.fromJson(e)).toList() as M;
+    }
+    if (<SAdminAttendanceReportDataSchoolClass>[] is M) {
+      return data.map<SAdminAttendanceReportDataSchoolClass>((
+          Map<String, dynamic> e) =>
+          SAdminAttendanceReportDataSchoolClass.fromJson(e)).toList() as M;
+    }
+    if (<SAdminAttendanceReportDataDivision>[] is M) {
+      return data.map<SAdminAttendanceReportDataDivision>((
+          Map<String, dynamic> e) =>
+          SAdminAttendanceReportDataDivision.fromJson(e)).toList() as M;
+    }
+    if (<TeachersListEntity>[] is M) {
+      return data.map<TeachersListEntity>((Map<String, dynamic> e) =>
+          TeachersListEntity.fromJson(e)).toList() as M;
+    }
+    if (<TeachersListData>[] is M) {
+      return data.map<TeachersListData>((Map<String, dynamic> e) =>
+          TeachersListData.fromJson(e)).toList() as M;
+    }
+    if (<WorkingHourReportEntity>[] is M) {
+      return data.map<WorkingHourReportEntity>((Map<String, dynamic> e) =>
+          WorkingHourReportEntity.fromJson(e)).toList() as M;
+    }
+    if (<WorkingHourReportData>[] is M) {
+      return data.map<WorkingHourReportData>((Map<String, dynamic> e) =>
+          WorkingHourReportData.fromJson(e)).toList() as M;
+    }
+    if (<WorkingHourReportDataSchoolClass>[] is M) {
+      return data.map<WorkingHourReportDataSchoolClass>((
+          Map<String, dynamic> e) =>
+          WorkingHourReportDataSchoolClass.fromJson(e)).toList() as M;
+    }
+    if (<WorkingHourReportDataDivision>[] is M) {
+      return data.map<WorkingHourReportDataDivision>((Map<String, dynamic> e) =>
+          WorkingHourReportDataDivision.fromJson(e)).toList() as M;
+    }
 
     debugPrint("$M not found");
 
@@ -346,6 +419,30 @@ class JsonConvertClassCollection {
     (UserEntity).toString(): UserEntity.fromJson,
     (UserData).toString(): UserData.fromJson,
     (UserDataUser).toString(): UserDataUser.fromJson,
+    (ClassListEntity).toString(): ClassListEntity.fromJson,
+    (ClassListData).toString(): ClassListData.fromJson,
+    (DivisionListEntity).toString(): DivisionListEntity.fromJson,
+    (DivisionListData).toString(): DivisionListData.fromJson,
+    (DivisionListDataSchoolClass).toString(): DivisionListDataSchoolClass
+        .fromJson,
+    (SAdminAttendanceReportEntity).toString(): SAdminAttendanceReportEntity
+        .fromJson,
+    (SAdminAttendanceReportData).toString(): SAdminAttendanceReportData
+        .fromJson,
+    (SAdminAttendanceReportDataStudent)
+        .toString(): SAdminAttendanceReportDataStudent.fromJson,
+    (SAdminAttendanceReportDataSchoolClass)
+        .toString(): SAdminAttendanceReportDataSchoolClass.fromJson,
+    (SAdminAttendanceReportDataDivision)
+        .toString(): SAdminAttendanceReportDataDivision.fromJson,
+    (TeachersListEntity).toString(): TeachersListEntity.fromJson,
+    (TeachersListData).toString(): TeachersListData.fromJson,
+    (WorkingHourReportEntity).toString(): WorkingHourReportEntity.fromJson,
+    (WorkingHourReportData).toString(): WorkingHourReportData.fromJson,
+    (WorkingHourReportDataSchoolClass)
+        .toString(): WorkingHourReportDataSchoolClass.fromJson,
+    (WorkingHourReportDataDivision).toString(): WorkingHourReportDataDivision
+        .fromJson,
   };
 
   bool containsKey(String type) {

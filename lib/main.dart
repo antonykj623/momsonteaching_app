@@ -1,5 +1,6 @@
 import 'dart:convert';
 import 'package:flutter/material.dart';
+import 'package:momsonteaching_app/views/superadmin/superadminshell.dart';
 import 'package:momsonteaching_app/views/utilities/utils.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 import 'core/theme/app_theme.dart';
@@ -68,7 +69,7 @@ class _AuthGateState extends State<AuthGate> {
             Navigator.pushReplacement(
               context,
               MaterialPageRoute(
-                builder: (context) =>  AdminShell(), // or TeacherShell(), ParentShell(), AdminShell()
+                builder: (context) =>  SuperAdminDashboardScreen(), // or TeacherShell(), ParentShell(), AdminShell()
               ),
             );
           }
