@@ -20,6 +20,9 @@ class ApiMethodeCredentials{
   static String classlist="school-classes/list";
   static String getUserType="user/getUserbyType/";
   static String teaching_hours="api/teacher-working-hours/list";
+  static String workinghoursadmin="teacher-working-hours/list";
+  static String addAdminUser="user/addUser";
+  static String deleteAdmin="user/deleteUser/";
 
 
 

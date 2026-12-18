@@ -3,6 +3,8 @@ import 'dart:convert';
 import 'package:flutter/foundation.dart';
 
 import '../../views/utilities/apicredentials.dart';
+import '../model_datas/fee_collection_entity.dart';
+import '../super_admin_model/admin_create_response_entity.dart';
 import '../super_admin_model/class_list_entity.dart';
 import '../super_admin_model/division_list_entity.dart';
 import '../super_admin_model/s_admin_attendance_report_entity.dart';
@@ -120,8 +122,8 @@ class Superadminservices {
       final String baseUrl = ApiMethodeCredentials.baseurl.endsWith('/')
           ? ApiMethodeCredentials.baseurl
           : '${ApiMethodeCredentials.baseurl}/';
-      final Uri uri = Uri.parse('${baseUrl}user/getUserbyType/$userType');
-      final String response = await ApiHelper().getApiResponse(uri.toString());
+      String newurl=baseUrl+ApiMethodeCredentials.getUserType+userType.toString();
+      final String response = await ApiHelper().getApiResponse(newurl);
       final dynamic decoded = jsonDecode(response);
 
       if (decoded is Map<String, dynamic>) {
@@ -148,7 +150,7 @@ class Superadminservices {
     WorkingHourReportEntity entity = WorkingHourReportEntity();
 
     try {
-      final String baseUrl = ApiMethodeCredentials.baseurl.endsWith('/')
+       String baseUrl = ApiMethodeCredentials.baseurl.endsWith('/')
           ? ApiMethodeCredentials.baseurl
           : '${ApiMethodeCredentials.baseurl}/';
 
@@ -168,7 +170,9 @@ class Superadminservices {
           'meeting_id': meetingId.trim(),
       };
 
-      final Uri uri = Uri.parse('${baseUrl}teacher-working-hours/list')
+      baseUrl=baseUrl+ApiMethodeCredentials.workinghoursadmin;
+
+      final Uri uri = Uri.parse('${baseUrl}')
           .replace(queryParameters: queryParameters);
 
       final String response = await ApiHelper().getApiResponse(uri.toString());
@@ -184,4 +188,113 @@ class Superadminservices {
       return entity;
     }
   }
+
+  Future<AdminCreateResponseEntity> addAdminuser({
+    required String name,
+    required String email,
+    required String mobile,
+    String? emailVerifiedAt,
+  }) async {
+    AdminCreateResponseEntity entity = AdminCreateResponseEntity();
+    const String defaultPassword = '124563';
+
+    try {
+       String baseUrl = ApiMethodeCredentials.baseurl.endsWith('/')
+          ? ApiMethodeCredentials.baseurl
+          : '${ApiMethodeCredentials.baseurl}/';
+
+       baseUrl=baseUrl+ApiMethodeCredentials.addAdminUser;
+      final Uri uri = Uri.parse('${baseUrl}');
+
+      final String verifiedAt = (emailVerifiedAt != null &&
+          emailVerifiedAt.trim().isNotEmpty)
+          ? emailVerifiedAt.trim()
+          : _formatMysqlTimestamp(DateTime.now());
+
+      final Map<String, dynamic> body = {
+        'name': name.trim(),
+        'email': email.trim(),
+        'mobile': mobile.trim(),
+        'user_type': "2",
+        'email_verified_at': verifiedAt,
+        'password': defaultPassword,
+      };
+
+      final String response = await new ApiHelper().postApiResponse(uri.toString(), body);
+      final dynamic decoded = jsonDecode(response);
+
+      if (decoded is Map<String, dynamic>) {
+        entity = AdminCreateResponseEntity.fromJson(decoded);
+      }
+      return entity;
+    } catch (e, stackTrace) {
+      debugPrint('addAdminuser error: $e');
+      debugPrint('$stackTrace');
+      return entity;
+    }
+  }
+
+  String _formatMysqlTimestamp(DateTime dt) {
+    final DateTime local = dt.toLocal();
+    String two(int n) => n.toString().padLeft(2, '0');
+    return '${local.year}-${two(local.month)}-${two(local.day)} '
+        '${two(local.hour)}:${two(local.minute)}:${two(local.second)}';
+  }
+
+
+
+  Future<AdminCreateResponseEntity> deleteAdminuser({
+    required String id,
+
+  }) async {
+    AdminCreateResponseEntity entity = AdminCreateResponseEntity();
+
+
+    try {
+      String baseUrl = ApiMethodeCredentials.baseurl.endsWith('/')
+          ? ApiMethodeCredentials.baseurl
+          : '${ApiMethodeCredentials.baseurl}/';
+
+      baseUrl=baseUrl+ApiMethodeCredentials.deleteAdmin+id;
+      final Uri uri = Uri.parse('${baseUrl}');
+
+
+
+
+
+      final String response = await new ApiHelper().postApiResponse(uri.toString(), {});
+      final dynamic decoded = jsonDecode(response);
+
+      if (decoded is Map<String, dynamic>) {
+        entity = AdminCreateResponseEntity.fromJson(decoded);
+      }
+      return entity;
+    } catch (e, stackTrace) {
+      debugPrint('addAdminuser error: $e');
+      debugPrint('$stackTrace');
+      return entity;
+    }
+  }
+
+
+  Future<FeeCollectionEntity> getFeeCollectionbyStatus(
+      String status,
+      ) async {
+    FeeCollectionEntity feeEntity = FeeCollectionEntity();
+
+    try {
+      final String url =
+          '${ApiMethodeCredentials.baseurl}${ApiMethodeCredentials.getFees}'
+          '?paid_status=${Uri.encodeComponent(status)}';
+
+      final String response = await ApiHelper().getApiResponse(url);
+      feeEntity = FeeCollectionEntity.fromJson(jsonDecode(response));
+      return feeEntity;
+    } catch (e, stackTrace) {
+      debugPrint('getFeeCollectionByStudent error: $e');
+      debugPrint('$stackTrace');
+      return feeEntity;
+    }
+  }
+
 }

@@ -13,6 +13,7 @@ import 'package:momsonteaching_app/data/model_datas/mark_list_entity.dart';
 import 'package:momsonteaching_app/data/model_datas/parent_child_attendance_entity.dart';
 import 'package:momsonteaching_app/data/model_datas/studentdata_entity.dart';
 import 'package:momsonteaching_app/data/model_datas/user_entity.dart';
+import 'package:momsonteaching_app/data/super_admin_model/admin_create_response_entity.dart';
 import 'package:momsonteaching_app/data/super_admin_model/class_list_entity.dart';
 import 'package:momsonteaching_app/data/super_admin_model/division_list_entity.dart';
 import 'package:momsonteaching_app/data/super_admin_model/s_admin_attendance_report_entity.dart';
@@ -286,6 +287,14 @@ class JsonConvert {
       return data.map<UserDataUser>((Map<String, dynamic> e) =>
           UserDataUser.fromJson(e)).toList() as M;
     }
+    if (<AdminCreateResponseEntity>[] is M) {
+      return data.map<AdminCreateResponseEntity>((Map<String, dynamic> e) =>
+          AdminCreateResponseEntity.fromJson(e)).toList() as M;
+    }
+    if (<AdminCreateResponseData>[] is M) {
+      return data.map<AdminCreateResponseData>((Map<String, dynamic> e) =>
+          AdminCreateResponseData.fromJson(e)).toList() as M;
+    }
     if (<ClassListEntity>[] is M) {
       return data.map<ClassListEntity>((Map<String, dynamic> e) =>
           ClassListEntity.fromJson(e)).toList() as M;
@@ -419,6 +428,8 @@ class JsonConvertClassCollection {
     (UserEntity).toString(): UserEntity.fromJson,
     (UserData).toString(): UserData.fromJson,
     (UserDataUser).toString(): UserDataUser.fromJson,
+    (AdminCreateResponseEntity).toString(): AdminCreateResponseEntity.fromJson,
+    (AdminCreateResponseData).toString(): AdminCreateResponseData.fromJson,
     (ClassListEntity).toString(): ClassListEntity.fromJson,
     (ClassListData).toString(): ClassListData.fromJson,
     (DivisionListEntity).toString(): DivisionListEntity.fromJson,
