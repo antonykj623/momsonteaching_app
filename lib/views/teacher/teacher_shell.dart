@@ -25,9 +25,9 @@ class _TeacherShellState extends State<TeacherShell> {
   late final List<Widget> _screens = [
      TeacherHomeScreen(),
      TeacherCalendarScreen(),
-     TeacherAttendanceScreen(),
+     AttendanceMarkingScreen(),
      TeacherHomeworkScreen(),
-     TeacherTestsNotesScreen(),
+
   ];
 
   @override
