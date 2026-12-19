@@ -1,15 +1,19 @@
 import 'package:flutter/material.dart';
-import 'package:provider/provider.dart';
-import '../../logic/auth_provider.dart';
 import 'teacher_home_screen.dart';
 import 'teacher_calendar_screen.dart';
 import 'teacher_attendance_screen.dart';
 import 'teacher_homework_screen.dart';
-import 'teacher_tests_notes_screen.dart';
 import '../shared/messages_screen.dart';
 
 class TeacherShell extends StatefulWidget {
-  const TeacherShell({super.key});
+  final String teacherName;
+  final VoidCallback? onLogout;
+
+  const TeacherShell({
+    super.key,
+    this.teacherName = '',
+    this.onLogout,
+  });
 
   @override
   State<TeacherShell> createState() => _TeacherShellState();
@@ -18,35 +22,57 @@ class TeacherShell extends StatefulWidget {
 class _TeacherShellState extends State<TeacherShell> {
   int _currentIndex = 0;
 
-  final List<Widget> _screens = const [
-    TeacherHomeScreen(),
-    TeacherCalendarScreen(),
-    TeacherAttendanceScreen(),
-    TeacherHomeworkScreen(),
-    TeacherTestsNotesScreen(),
+  late final List<Widget> _screens = [
+     TeacherHomeScreen(),
+     TeacherCalendarScreen(),
+     TeacherAttendanceScreen(),
+     TeacherHomeworkScreen(),
+     TeacherTestsNotesScreen(),
   ];
 
   @override
   Widget build(BuildContext context) {
-    final user = context.watch<AuthProvider>().currentUser;
+    final titleSuffix = widget.teacherName.trim().isEmpty
+        ? 'Teacher'
+        : 'Teacher • ${widget.teacherName.trim()}';
+
     return Scaffold(
       appBar: AppBar(
-        title: Text('MOT Teacher • ${user?.name ?? ''}'),
+        title: Text('MOT $titleSuffix',style: TextStyle(fontSize: 14),),
         actions: [
+          IconButton(
+            icon: const Icon(Icons.note),
+            tooltip: 'Parent Messages',
+            onPressed: () {
+              Navigator.push(
+                context,
+                MaterialPageRoute(
+                  builder: (_) =>  TeacherTestsNotesScreen(
+
+                  ),
+                ),
+              );
+            },
+          ),
           IconButton(
             icon: const Icon(Icons.chat_bubble_outline),
             tooltip: 'Parent Messages',
             onPressed: () {
               Navigator.push(
                 context,
-                MaterialPageRoute(builder: (_) => const MessagesScreen(studentId: 'S-01', title: 'Parent Chat: Aarav Sharma')),
+                MaterialPageRoute(
+                  builder: (_) => const MessagesScreen(
+                    studentId: 'S-01',
+                    title: 'Parent Chat: Aarav Sharma',
+                  ),
+                ),
               );
             },
           ),
           IconButton(
             icon: const Icon(Icons.logout),
             tooltip: 'Logout',
-            onPressed: () => context.read<AuthProvider>().logout(),
+            onPressed: widget.onLogout ?? () {},
           ),
         ],
       ),
@@ -59,9 +85,25 @@ class _TeacherShellState extends State<TeacherShell> {
           NavigationDestination(icon: Icon(Icons.calendar_month_outlined), label: 'Schedule'),
           NavigationDestination(icon: Icon(Icons.fact_check_outlined), label: 'Attendance'),
           NavigationDestination(icon: Icon(Icons.assignment_outlined), label: 'Homework'),
-          NavigationDestination(icon: Icon(Icons.analytics_outlined), label: 'Tests & Notes'),
+
         ],
       ),
+    );
+  }
+}
+
+class TeacherTestsNotesScreen extends StatefulWidget {
+  const TeacherTestsNotesScreen({super.key});
+
+  @override
+  State<TeacherTestsNotesScreen> createState() => _TeacherTestsNotesScreenState();
+}
+
+class _TeacherTestsNotesScreenState extends State<TeacherTestsNotesScreen> {
+  @override
+  Widget build(BuildContext context) {
+    return  Scaffold(
+      body: Container(),
     );
   }
 }

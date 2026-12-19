@@ -1,25 +1,28 @@
 import 'package:flutter/material.dart';
-import 'package:provider/provider.dart';
 import '../../data/models/session_model.dart';
 import '../../data/models/homework_model.dart';
-import '../../logic/session_provider.dart';
-import '../../logic/homework_provider.dart';
 
-/// Single Post-Class Update Form:
-/// Routes Topic Taught -> Academic Calendar, Remark -> Daily Remarks, Homework -> Homework Module
 class PostClassUpdateSheet extends StatefulWidget {
   final TuitionSessionModel session;
-  const PostClassUpdateSheet({super.key, required this.session});
+  final void Function(TuitionSessionModel updatedSession)? onSubmitted;
+  final void Function(HomeworkModel homework)? onHomeworkAssigned;
+
+  const PostClassUpdateSheet({
+    super.key,
+    required this.session,
+    this.onSubmitted,
+    this.onHomeworkAssigned,
+  });
 
   @override
   State<PostClassUpdateSheet> createState() => _PostClassUpdateSheetState();
 }
 
 class _PostClassUpdateSheetState extends State<PostClassUpdateSheet> {
-  late TextEditingController _topicCtrl;
-  late TextEditingController _remarkCtrl;
-  final _hwTitleCtrl = TextEditingController();
-  final _hwDescCtrl = TextEditingController();
+  late final TextEditingController _topicCtrl;
+  late final TextEditingController _remarkCtrl;
+  final TextEditingController _hwTitleCtrl = TextEditingController();
+  final TextEditingController _hwDescCtrl = TextEditingController();
   bool _assignHomework = false;
 
   @override
@@ -27,6 +30,15 @@ class _PostClassUpdateSheetState extends State<PostClassUpdateSheet> {
     super.initState();
     _topicCtrl = TextEditingController(text: widget.session.topicTaught ?? '');
     _remarkCtrl = TextEditingController(text: widget.session.dailyRemark ?? '');
+  }
+
+  @override
+  void dispose() {
+    _topicCtrl.dispose();
+    _remarkCtrl.dispose();
+    _hwTitleCtrl.dispose();
+    _hwDescCtrl.dispose();
+    super.dispose();
   }
 
   @override
@@ -96,23 +108,34 @@ class _PostClassUpdateSheetState extends State<PostClassUpdateSheet> {
             const SizedBox(height: 16),
             ElevatedButton(
               onPressed: () {
-                context.read<SessionProvider>().submitPostClassUpdate(
-                      sessionId: widget.session.id,
-                      topicTaught: _topicCtrl.text.trim(),
-                      dailyRemark: _remarkCtrl.text.trim(),
-                    );
+                final updated = TuitionSessionModel(
+                  id: widget.session.id,
+                  studentId: widget.session.studentId,
+                  studentName: widget.session.studentName,
+                  teacherId: widget.session.teacherId,
+                  teacherName: widget.session.teacherName,
+                  subject: widget.session.subject,
+                  startTime: widget.session.startTime,
+                  endTime: widget.session.endTime,
+                  meetLink: widget.session.meetLink,
+                  attendanceStatus: widget.session.attendanceStatus,
+                  topicTaught: _topicCtrl.text.trim(),
+                  dailyRemark: _remarkCtrl.text.trim(),
+                  sharedGroupKey: widget.session.sharedGroupKey,
+                );
+                widget.onSubmitted?.call(updated);
 
                 if (_assignHomework && _hwTitleCtrl.text.trim().isNotEmpty) {
-                  context.read<HomeworkProvider>().assignHomework(
-                        HomeworkModel(
-                          id: 'HW-${DateTime.now().millisecondsSinceEpoch}',
-                          studentId: widget.session.studentId,
-                          subject: widget.session.subject,
-                          title: _hwTitleCtrl.text.trim(),
-                          description: _hwDescCtrl.text.trim(),
-                          dueDate: DateTime.now().add(const Duration(days: 2)),
-                        ),
-                      );
+                  widget.onHomeworkAssigned?.call(
+                    HomeworkModel(
+                      id: 'HW-${DateTime.now().millisecondsSinceEpoch}',
+                      studentId: widget.session.studentId,
+                      subject: widget.session.subject,
+                      title: _hwTitleCtrl.text.trim(),
+                      description: _hwDescCtrl.text.trim(),
+                      dueDate: DateTime.now().add(const Duration(days: 2)),
+                    ),
+                  );
                 }
 
                 Navigator.pop(context);
