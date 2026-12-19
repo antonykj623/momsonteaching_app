@@ -301,7 +301,7 @@ class _AdminShellState extends State<AdminShell> {
       );
     }
 
-    if(item.label=="Fee Collection")
+    if(item.label=="Fee collection")
     {
       Navigator.of(context).push(
         MaterialPageRoute(builder: (_) =>  FeeCollectionScreen()),
