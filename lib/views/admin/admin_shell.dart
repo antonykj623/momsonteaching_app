@@ -1,7 +1,14 @@
 import 'package:flutter/material.dart';
+import 'package:momsonteaching_app/views/admin/marklistadmin.dart';
+import 'package:momsonteaching_app/views/admin/parents_screen.dart';
 import 'package:momsonteaching_app/views/admin/schoolclass.dart';
+import 'package:momsonteaching_app/views/admin/schooldivision.dart';
+import 'package:momsonteaching_app/views/admin/students_screen.dart';
+import 'package:momsonteaching_app/views/admin/subject_screen.dart';
+import 'package:momsonteaching_app/views/admin/teachers_screen.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 
+import 'adminattendance.dart';
 import 'exams.dart';
 
 enum AdminMenuSection {
@@ -227,15 +234,8 @@ class _AdminShellState extends State<AdminShell> {
 
         Navigator.of(context).push(
           MaterialPageRoute(
-            builder: (_) => ExamListScreen(
-              onEditExam: (exam, updatedValues) async {
-                // Call your AdminService update endpoint and return true/false
-                return true;
-              },
-              onDeleteExam: (exam) async {
-                // Call your AdminService delete endpoint and return true/false
-                return true;
-              },
+            builder: (_) => ExamsScreen(
+
             ),
           ),
         );
@@ -253,6 +253,53 @@ class _AdminShellState extends State<AdminShell> {
         ),
       );
     }
+
+    if(item.label=="Divisions")
+      {
+        Navigator.of(context).push(
+          MaterialPageRoute(builder: (_) =>  DivisionsScreen()),
+        );
+      }
+
+    if(item.label=="Attendance")
+    {
+      Navigator.of(context).push(
+        MaterialPageRoute(builder: (_) =>  AttendanceListScreenAdmin()),
+      );
+    }
+    if(item.label=="Teachers")
+    {
+      Navigator.of(context).push(
+        MaterialPageRoute(builder: (_) =>  TeachersScreen()),
+      );
+    }
+    if(item.label=="Parents")
+    {
+      Navigator.of(context).push(
+        MaterialPageRoute(builder: (_) =>  ParentsScreen()),
+      );
+    }
+    if(item.label=="Students")
+    {
+      Navigator.of(context).push(
+        MaterialPageRoute(builder: (_) =>  StudentsScreen()),
+      );
+    }
+
+    if(item.label=="Marks")
+    {
+      Navigator.of(context).push(
+        MaterialPageRoute(builder: (_) =>  MarkListScreen()),
+      );
+    }
+
+    if(item.label=="Subjects")
+    {
+      Navigator.of(context).push(
+        MaterialPageRoute(builder: (_) =>  SubjectsScreen()),
+      );
+    }
+
   }
 
   Future<void> _toggleStudentFee(AdminStudentRecord student) async {
