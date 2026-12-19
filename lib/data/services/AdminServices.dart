@@ -855,4 +855,124 @@ class AdminService{
       return {'success': false, 'message': 'Failed to load mark list.'};
     }
   }
+
+  Future getFeeCollections({
+    int? parentId,
+    int? studentId,
+    int? paidStatus,
+    int? verifiedStatus,
+  }) async {
+    try {
+      final Map<String, String> query = {
+        if (parentId != null) 'parent_id': parentId.toString(),
+        if (studentId != null) 'student_id': studentId.toString(),
+        if (paidStatus != null) 'paid_status': paidStatus.toString(),
+        if (verifiedStatus != null) 'verified_status': verifiedStatus.toString(),
+      };
+
+      final Uri uri = Uri.parse('${ApiMethodeCredentials.baseurl}fee-collection/list')
+          .replace(queryParameters: query.isEmpty ? null : query);
+
+      final String response = await ApiHelper().getApiResponse(uri.toString());
+      return _decodeMapResponse(
+        response,
+        fallbackError: 'Failed to load fee collections.',
+      );
+    } catch (e, stackTrace) {
+      debugPrint('getFeeCollections error: $e');
+      debugPrint('$stackTrace');
+      return {'success': false, 'message': 'Failed to load fee collections.'};
+    }
+  }
+
+  Future addFeeCollection({
+    required String name,
+    required String description,
+    required int parentId,
+    required int studentId,
+    required double amount,
+    required int paidStatus,
+    required int verifiedStatus,
+    required String remarks,
+  }) async {
+    try {
+      final String url = '${ApiMethodeCredentials.baseurl}fee-collection/add';
+      final String response = await ApiHelper().postApiResponse(
+        url,
+        {
+          'name': name.trim(),
+          'description': description.trim(),
+          'parent_id': parentId,
+          'student_id': studentId,
+          'amount': amount,
+          'paid_status': paidStatus,
+          'verified_status': verifiedStatus,
+          'remarks': remarks.trim(),
+        },
+      );
+      return _decodeMapResponse(
+        response,
+        fallbackError: 'Failed to add fee collection.',
+      );
+    } catch (e, stackTrace) {
+      debugPrint('addFeeCollection error: $e');
+      debugPrint('$stackTrace');
+      return {'success': false, 'message': 'Failed to add fee collection.'};
+    }
+  }
+
+  Future updateFeeCollection({
+    required int feeId,
+    required String name,
+    required String description,
+    required int parentId,
+    required int studentId,
+    required double amount,
+    required int paidStatus,
+    required int verifiedStatus,
+    required String remarks,
+  }) async {
+    try {
+      final String url =
+          '${ApiMethodeCredentials.baseurl}fee-collection/update/$feeId';
+      final String response = await ApiHelper().putApiResponse(
+        url,
+        {
+          'name': name.trim(),
+          'description': description.trim(),
+          'parent_id': parentId,
+          'student_id': studentId,
+          'amount': amount,
+          'paid_status': paidStatus,
+          'verified_status': verifiedStatus,
+          'remarks': remarks.trim(),
+        },
+       
+      );
+      return _decodeMapResponse(
+        response,
+        fallbackError: 'Failed to update fee collection.',
+      );
+    } catch (e, stackTrace) {
+      debugPrint('updateFeeCollection error: $e');
+      debugPrint('$stackTrace');
+      return {'success': false, 'message': 'Failed to update fee collection.'};
+    }
+  }
+
+  Future deleteFeeCollection({required int feeId}) async {
+    try {
+      final String url =
+          '${ApiMethodeCredentials.baseurl}fee-collection/delete/$feeId';
+      final String response = await ApiHelper().deleteApiResponse(url);
+      return _decodeMapResponse(
+        response,
+        fallbackError: 'Failed to delete fee collection.',
+      );
+    } catch (e, stackTrace) {
+      debugPrint('deleteFeeCollection error: $e');
+      debugPrint('$stackTrace');
+      return {'success': false, 'message': 'Failed to delete fee collection.'};
+    }
+  }
 }

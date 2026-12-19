@@ -10,6 +10,7 @@ import 'package:shared_preferences/shared_preferences.dart';
 
 import 'adminattendance.dart';
 import 'exams.dart';
+import 'fee_collection.dart';
 
 enum AdminMenuSection {
   teachers,
@@ -299,6 +300,15 @@ class _AdminShellState extends State<AdminShell> {
         MaterialPageRoute(builder: (_) =>  SubjectsScreen()),
       );
     }
+
+    if(item.label=="Fee Collection")
+    {
+      Navigator.of(context).push(
+        MaterialPageRoute(builder: (_) =>  FeeCollectionScreen()),
+      );
+    }
+
+
 
   }
 
