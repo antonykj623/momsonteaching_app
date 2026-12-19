@@ -7,6 +7,7 @@ import 'package:provider/provider.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 import '../../data/models/user_model.dart';
 import '../../logic/auth_provider.dart';
+import '../../logic/otpscreen.dart';
 import '../admin/admin_shell.dart';
 import '../superadmin/superadminshell.dart';
 import '../teacher/teacher_shell.dart';
@@ -114,13 +115,33 @@ class _LoginScreenState extends State<LoginScreen> {
                           if(userentity.success)
                             {
 
-                              final SharedPreferences prefs = await SharedPreferences.getInstance();
-                              prefs.setString(Utils.token_key, userentity.data!.token.toString());
-                              prefs.setString(Utils.user_type, userentity.data!.user!.userType.toString());
+                              final bool? verified = await Navigator.of(context).push<bool>(
+                                MaterialPageRoute(
+                                  builder: (_) => EmailOtpScreen(
+                                    email: _emailController.text.trim(),
+                                    onVerifyOtp: (otp) async {
+                                      // Call your backend endpoint to validate OTP for email
+                                      // return await authService.verifyEmailOtp(email: draftAdmin.email, otp: otp);
+                                      return otp.length == 6;
+                                    },
+                                    onResendOtp: () async {
+                                      // Call your backend endpoint to resend OTP
+                                      // await authService.sendEmailOtp(email: draftAdmin.email);
+                                    },
+                                  ),
+                                ),
+                              );
 
-                              prefs.setString(Utils.user_id, userentity.data!.user!.id.toString());
-                              prefs.setString(Utils.user_email, userentity.data!.user!.email.toString());
-                              if(userentity.data!.user!.userType==1)
+                              if (verified == true && context.mounted) {
+                                // Proceed with admin creation
+
+                                final SharedPreferences prefs = await SharedPreferences.getInstance();
+                                prefs.setString(Utils.token_key, userentity.data!.token.toString());
+                                prefs.setString(Utils.user_type, userentity.data!.user!.userType.toString());
+
+                                prefs.setString(Utils.user_id, userentity.data!.user!.id.toString());
+                                prefs.setString(Utils.user_email, userentity.data!.user!.email.toString());
+                                if(userentity.data!.user!.userType==1)
                                 {
                                   Navigator.pushReplacement(
                                     context,
@@ -129,35 +150,38 @@ class _LoginScreenState extends State<LoginScreen> {
                                     ),
                                   );
                                 }
-                              else if(userentity.data!.user!.userType==2){
+                                else if(userentity.data!.user!.userType==2){
 
-                                Navigator.pushReplacement(
-                                  context,
-                                  MaterialPageRoute(
-                                    builder: (context) =>  AdminShell(), // or TeacherShell(), ParentShell(), AdminShell()
-                                  ),
-                                );
+                                  Navigator.pushReplacement(
+                                    context,
+                                    MaterialPageRoute(
+                                      builder: (context) =>  AdminShell(), // or TeacherShell(), ParentShell(), AdminShell()
+                                    ),
+                                  );
+                                }
+                                else if(userentity.data!.user!.userType==3){
+
+
+                                  Navigator.pushReplacement(
+                                    context,
+                                    MaterialPageRoute(
+                                      builder: (context) =>  TeacherShell(), // or TeacherShell(), ParentShell(), AdminShell()
+                                    ),
+                                  );
+
+                                }
+                                else if(userentity.data!.user!.userType==4){
+                                  Navigator.pushReplacement(
+                                    context,
+                                    MaterialPageRoute(
+                                      builder: (context) =>  ParentShell(), // or TeacherShell(), ParentShell(), AdminShell()
+                                    ),
+                                  );
+                                }
                               }
-                              else if(userentity.data!.user!.userType==3){
-
-
-                                Navigator.pushReplacement(
-                                  context,
-                                  MaterialPageRoute(
-                                    builder: (context) =>  TeacherShell(), // or TeacherShell(), ParentShell(), AdminShell()
-                                  ),
-                                );
-
                               }
-                              else if(userentity.data!.user!.userType==4){
-                                Navigator.pushReplacement(
-                                  context,
-                                  MaterialPageRoute(
-                                    builder: (context) =>  ParentShell(), // or TeacherShell(), ParentShell(), AdminShell()
-                                  ),
-                                );
-                              }
-                            }
+
+
                           else{
                             new Utils().showAlertDialog(context, "Login failed");
 

@@ -1,6 +1,7 @@
 import 'dart:convert';
 
 import 'package:flutter/foundation.dart';
+import 'package:momsonteaching_app/data/super_admin_model/dashboard_data_entity.dart';
 
 import '../../views/utilities/apicredentials.dart';
 import '../model_datas/fee_collection_entity.dart';
@@ -289,6 +290,27 @@ class Superadminservices {
 
       final String response = await ApiHelper().getApiResponse(url);
       feeEntity = FeeCollectionEntity.fromJson(jsonDecode(response));
+      return feeEntity;
+    } catch (e, stackTrace) {
+      debugPrint('getFeeCollectionByStudent error: $e');
+      debugPrint('$stackTrace');
+      return feeEntity;
+    }
+  }
+
+  Future<DashboardDataEntity> getAdminDashboard(
+      String year,
+      String month
+      ) async {
+    DashboardDataEntity feeEntity = DashboardDataEntity();
+
+    try {
+      final String url =
+          '${ApiMethodeCredentials.baseurl}${ApiMethodeCredentials.dashboard}'
+          '?year=${Uri.encodeComponent(year)}&month=${Uri.encodeComponent(month)}';
+
+      final String response = await ApiHelper().getApiResponse(url);
+      feeEntity = DashboardDataEntity.fromJson(jsonDecode(response));
       return feeEntity;
     } catch (e, stackTrace) {
       debugPrint('getFeeCollectionByStudent error: $e');

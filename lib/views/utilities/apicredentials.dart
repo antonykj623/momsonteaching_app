@@ -23,6 +23,11 @@ class ApiMethodeCredentials{
   static String workinghoursadmin="teacher-working-hours/list";
   static String addAdminUser="user/addUser";
   static String deleteAdmin="user/deleteUser/";
+  static String dashboard="common/dashboard-summary" ;
+  static String schoolclass="school-classes/list" ;
+  static String addClass="school-classes/add";
+  static String deleteClass="school-classes/delete";
+  static String updateClass="school-classes/update";
 
 
 

@@ -1,15 +1,17 @@
 import 'package:flutter/material.dart';
 import 'package:intl/intl.dart';
+import 'package:shared_preferences/shared_preferences.dart';
 
 import '../../data/model_datas/fee_collection_entity.dart';
 import '../../data/services/superadminservices.dart';
 import '../../data/super_admin_model/admin_create_response_entity.dart';
 import '../../data/super_admin_model/class_list_entity.dart';
+import '../../data/super_admin_model/dashboard_data_entity.dart';
 import '../../data/super_admin_model/division_list_entity.dart';
-
 import '../../data/super_admin_model/s_admin_attendance_report_entity.dart';
 import '../../data/super_admin_model/teachers_list_entity.dart';
 import '../../data/super_admin_model/working_hour_report_entity.dart';
+import '../auth/login_screen.dart';
 
 enum SuperAdminSection {
   attendanceReport,
@@ -38,6 +40,11 @@ class _SuperAdminDashboardScreenState extends State<SuperAdminDashboardScreen> {
   late int _selectedMonth; // 1..12 (no All Months option)
   String _searchQuery = '';
   String _feeStatusFilter = 'All'; // All, Paid, Pending
+
+  // Dashboard summary KPI state (from getAdminDashboard)
+  DashboardDataEntity? _dashboardData;
+  bool _isLoadingDashboard = false;
+  String? _dashboardErrorMessage;
 
   // Attendance date, class, division, and report state
   DateTime _selectedAttendanceDate = DateTime.now();
@@ -94,6 +101,7 @@ class _SuperAdminDashboardScreenState extends State<SuperAdminDashboardScreen> {
 
     WidgetsBinding.instance.addPostFrameCallback((_) {
       if (mounted) {
+        _fetchDashboardSummary();
         _fetchClassesAndDivisions();
       }
     });
@@ -115,10 +123,53 @@ class _SuperAdminDashboardScreenState extends State<SuperAdminDashboardScreen> {
     return int.tryParse(value?.toString().trim() ?? '') ?? 0;
   }
 
+  double? _toDouble(dynamic value) {
+    if (value == null) return null;
+    if (value is num) return value.toDouble();
+    return double.tryParse(value.toString().trim());
+  }
+
   DateTime? _parseIsoDate(dynamic value) {
     final String raw = (value ?? '').toString().trim();
     if (raw.isEmpty) return null;
     return DateTime.tryParse(raw)?.toLocal();
+  }
+
+  Future<void> _fetchDashboardSummary() async {
+    setState(() {
+      _isLoadingDashboard = true;
+      _dashboardErrorMessage = null;
+    });
+
+    try {
+      final DashboardDataEntity entity =
+      await _superAdminServices.getAdminDashboard(
+        _selectedYear.toString(),
+        _selectedMonth.toString(),
+      );
+
+      if (!mounted) return;
+      final bool isSuccess =
+          _safeRead<bool>(entity, (d) => d.success) ?? true;
+      final dynamic payload = _safeRead(entity, (d) => d.data);
+
+      setState(() {
+        _dashboardData = entity;
+        _isLoadingDashboard = false;
+        if (!isSuccess && payload == null) {
+          _dashboardErrorMessage =
+              (_safeRead(entity, (d) => d.message) ?? 'Failed to load KPIs.')
+                  .toString();
+        }
+      });
+    } catch (e) {
+      debugPrint('_fetchDashboardSummary error: $e');
+      if (!mounted) return;
+      setState(() {
+        _isLoadingDashboard = false;
+        _dashboardErrorMessage = 'Failed to load dashboard summary.';
+      });
+    }
   }
 
   String _classId(ClassListData item) {
@@ -744,6 +795,7 @@ class _SuperAdminDashboardScreenState extends State<SuperAdminDashboardScreen> {
             _adminsErrorMessage = 'No admin accounts found.';
           }
         });
+        _fetchDashboardSummary();
         ScaffoldMessenger.of(context).showSnackBar(
           SnackBar(
             content: Text(
@@ -813,7 +865,7 @@ class _SuperAdminDashboardScreenState extends State<SuperAdminDashboardScreen> {
       (_safeRead(result, (d) => d.message) ?? '').toString().trim();
 
       if (isSuccess) {
-        await _fetchAdmins();
+        await Future.wait([_fetchAdmins(), _fetchDashboardSummary()]);
         if (!mounted) return;
         ScaffoldMessenger.of(context).showSnackBar(
           SnackBar(
@@ -982,7 +1034,19 @@ class _SuperAdminDashboardScreenState extends State<SuperAdminDashboardScreen> {
     }
   }
 
+  dynamic get _dashboardPayload => _safeRead(_dashboardData, (d) => d.data);
+
   String _attendanceKpiValue() {
+    final double? apiPct = _toDouble(
+      _safeRead(_dashboardPayload, (d) => d.attendancePercentage) ??
+          ( _dashboardPayload is Map
+              ? _dashboardPayload['attendance_percentage']
+              : null ),
+    );
+    if (apiPct != null) {
+      return '${apiPct.toStringAsFixed(1)}%';
+    }
+
     if (_attendanceRecords.isEmpty) return '--%';
     int presentCount = 0;
     for (final row in _attendanceRecords) {
@@ -995,6 +1059,19 @@ class _SuperAdminDashboardScreenState extends State<SuperAdminDashboardScreen> {
   }
 
   String _teacherHoursKpiValue() {
+    final double? apiHours = _toDouble(
+      _safeRead(_dashboardPayload, (d) => d.teachingHoursSum) ??
+          ( _dashboardPayload is Map
+              ? _dashboardPayload['teaching_hours_sum']
+              : null ),
+    );
+    if (apiHours != null) {
+      final String formatted = apiHours == apiHours.roundToDouble()
+          ? apiHours.toStringAsFixed(0)
+          : apiHours.toStringAsFixed(1);
+      return '${formatted}h';
+    }
+
     if (_workingHourRecords.isEmpty) return '--h';
     double totalHours = 0.0;
     for (final row in _workingHourRecords) {
@@ -1007,11 +1084,27 @@ class _SuperAdminDashboardScreenState extends State<SuperAdminDashboardScreen> {
   }
 
   String _adminsKpiValue() {
+    final dynamic rawCount = _safeRead(_dashboardPayload, (d) => d.adminsCount) ??
+        ( _dashboardPayload is Map ? _dashboardPayload['admins_count'] : null );
+    if (rawCount != null) {
+      return _toIntFlag(rawCount).toString();
+    }
+
     if (!_hasLoadedAdmins && _adminList.isEmpty) return '--';
     return _adminList.length.toString();
   }
 
   String _feesCollectedKpiValue() {
+    final dynamic feesObj = _safeRead(_dashboardPayload, (d) => d.fees) ??
+        ( _dashboardPayload is Map ? _dashboardPayload['fees'] : null );
+    final double? apiCollected = _toDouble(
+      _safeRead(feesObj, (d) => d.collectedAmount) ??
+          ( feesObj is Map ? feesObj['collected_amount'] : null ),
+    );
+    if (apiCollected != null) {
+      return '₹${apiCollected.toStringAsFixed(0)}';
+    }
+
     if (!_hasLoadedFees && _feeRecords.isEmpty) return '₹--';
     double total = 0.0;
     for (final row in _feeRecords) {
@@ -1026,7 +1119,7 @@ class _SuperAdminDashboardScreenState extends State<SuperAdminDashboardScreen> {
   Widget build(BuildContext context) {
     return Scaffold(
       appBar: AppBar(
-        title: const Text('Super Admin Dashboard'),
+        title:  Text('Super Admin Dashboard',style: TextStyle(fontSize: 15),),
         actions: [
           IconButton(
             tooltip: 'Reset filters',
@@ -1048,9 +1141,52 @@ class _SuperAdminDashboardScreenState extends State<SuperAdminDashboardScreen> {
                 _workingHoursErrorMessage = null;
                 _workingHourRecords = [];
               });
+              _fetchDashboardSummary();
             },
             icon: const Icon(Icons.filter_alt_off),
           ),
+
+          IconButton(
+            onPressed: () async {
+              final bool? confirmed = await showDialog<bool>(
+                context: context,
+                builder: (BuildContext dialogContext) {
+                  return AlertDialog(
+                    title: const Text('Logout'),
+                    content: const Text('Are you sure you want to logout?'),
+                    actions: [
+                      TextButton(
+                        onPressed: () => Navigator.of(dialogContext).pop(false),
+                        child: const Text('Cancel'),
+                      ),
+                      FilledButton(
+                        onPressed: () => Navigator.of(dialogContext).pop(true),
+                        style: FilledButton.styleFrom(
+                          backgroundColor: Colors.redAccent,
+                        ),
+                        child: const Text('Logout'),
+                      ),
+                    ],
+                  );
+                },
+              );
+
+              if (confirmed != true) return;
+
+              final SharedPreferences prefs = await SharedPreferences.getInstance();
+              await prefs.clear();
+
+              if (!context.mounted) return;
+              Navigator.of(context).pushAndRemoveUntil(
+                MaterialPageRoute(builder: (_) =>  LoginScreen()), // replace with your login widget
+                    (route) => false,
+              );
+            },
+            icon: const Icon(Icons.logout, color: Colors.white),
+          ),
+
+
+
         ],
       ),
       body: ListView(
@@ -1072,67 +1208,55 @@ class _SuperAdminDashboardScreenState extends State<SuperAdminDashboardScreen> {
     return Card(
       child: Padding(
         padding: const EdgeInsets.all(12),
-        child: Column(
+        child: Row(
           children: [
-            Row(
-              children: [
-                Expanded(
-                  child: DropdownButtonFormField<int>(
-                    value: _selectedYear,
-                    decoration: const InputDecoration(
-                      labelText: 'Year',
-                      border: OutlineInputBorder(),
-                      isDense: true,
-                    ),
-                    items: _yearOptions
-                        .map(
-                          (yr) => DropdownMenuItem<int>(
-                        value: yr,
-                        child: Text(yr.toString()),
-                      ),
-                    )
-                        .toList(),
-                    onChanged: (value) {
-                      if (value == null || value == _selectedYear) return;
-                      setState(() => _selectedYear = value);
-                    },
-                  ),
+            Expanded(
+              child: DropdownButtonFormField<int>(
+                value: _selectedYear,
+                decoration: const InputDecoration(
+                  labelText: 'Year',
+                  border: OutlineInputBorder(),
+                  isDense: true,
                 ),
-                const SizedBox(width: 10),
-                Expanded(
-                  child: DropdownButtonFormField<int>(
-                    value: _selectedMonth,
-                    decoration: const InputDecoration(
-                      labelText: 'Month',
-                      border: OutlineInputBorder(),
-                      isDense: true,
-                    ),
-                    items: List.generate(12, (i) {
-                      final int m = i + 1;
-                      return DropdownMenuItem<int>(
-                        value: m,
-                        child: Text(
-                          DateFormat.MMMM().format(DateTime(2000, m, 1)),
-                        ),
-                      );
-                    }),
-                    onChanged: (value) {
-                      if (value == null) return;
-                      setState(() => _selectedMonth = value);
-                    },
+                items: _yearOptions
+                    .map(
+                      (yr) => DropdownMenuItem<int>(
+                    value: yr,
+                    child: Text(yr.toString()),
                   ),
-                ),
-              ],
-            ),
-            const SizedBox(height: 10),
-            TextField(
-              decoration: const InputDecoration(
-                hintText: 'Search student, teacher, admin, or invoice...',
-                prefixIcon: Icon(Icons.search),
-                border: OutlineInputBorder(),
-                isDense: true,
+                )
+                    .toList(),
+                onChanged: (value) {
+                  if (value == null || value == _selectedYear) return;
+                  setState(() => _selectedYear = value);
+                  _fetchDashboardSummary();
+                },
               ),
-              onChanged: (value) => setState(() => _searchQuery = value),
+            ),
+            const SizedBox(width: 10),
+            Expanded(
+              child: DropdownButtonFormField<int>(
+                value: _selectedMonth,
+                decoration: const InputDecoration(
+                  labelText: 'Month',
+                  border: OutlineInputBorder(),
+                  isDense: true,
+                ),
+                items: List.generate(12, (i) {
+                  final int m = i + 1;
+                  return DropdownMenuItem<int>(
+                    value: m,
+                    child: Text(
+                      DateFormat.MMMM().format(DateTime(2000, m, 1)),
+                    ),
+                  );
+                }),
+                onChanged: (value) {
+                  if (value == null || value == _selectedMonth) return;
+                  setState(() => _selectedMonth = value);
+                  _fetchDashboardSummary();
+                },
+              ),
             ),
           ],
         ),
@@ -1141,37 +1265,49 @@ class _SuperAdminDashboardScreenState extends State<SuperAdminDashboardScreen> {
   }
 
   Widget _buildKpiGrid() {
-    return GridView.count(
-      crossAxisCount: 2,
-      shrinkWrap: true,
-      physics: const NeverScrollableScrollPhysics(),
-      mainAxisSpacing: 10,
-      crossAxisSpacing: 10,
-      childAspectRatio: 1.65,
+    return Column(
       children: [
-        _kpiCard(
-          'Attendance',
-          _attendanceKpiValue(),
-          Icons.fact_check,
-          Colors.green,
-        ),
-        _kpiCard(
-          'Teacher Hours',
-          _teacherHoursKpiValue(),
-          Icons.work_history,
-          Colors.orange,
-        ),
-        _kpiCard(
-          'Admins',
-          _adminsKpiValue(),
-          Icons.admin_panel_settings,
-          Colors.blue,
-        ),
-        _kpiCard(
-          'Fees Collected',
-          _feesCollectedKpiValue(),
-          Icons.payments,
-          Colors.teal,
+        if (_dashboardErrorMessage != null && _dashboardData == null)
+          Padding(
+            padding: const EdgeInsets.only(bottom: 8),
+            child: Text(
+              _dashboardErrorMessage!,
+              style: const TextStyle(fontSize: 12, color: Colors.redAccent),
+            ),
+          ),
+        GridView.count(
+          crossAxisCount: 2,
+          shrinkWrap: true,
+          physics: const NeverScrollableScrollPhysics(),
+          mainAxisSpacing: 10,
+          crossAxisSpacing: 10,
+          childAspectRatio: 1.65,
+          children: [
+            _kpiCard(
+              'Attendance',
+              _isLoadingDashboard ? '...' : _attendanceKpiValue(),
+              Icons.fact_check,
+              Colors.green,
+            ),
+            _kpiCard(
+              'Teacher Hours',
+              _isLoadingDashboard ? '...' : _teacherHoursKpiValue(),
+              Icons.work_history,
+              Colors.orange,
+            ),
+            _kpiCard(
+              'Admins',
+              _isLoadingDashboard ? '...' : _adminsKpiValue(),
+              Icons.admin_panel_settings,
+              Colors.blue,
+            ),
+            _kpiCard(
+              'Fees Collected',
+              _isLoadingDashboard ? '...' : _feesCollectedKpiValue(),
+              Icons.payments,
+              Colors.teal,
+            ),
+          ],
         ),
       ],
     );
@@ -1384,6 +1520,7 @@ class _SuperAdminDashboardScreenState extends State<SuperAdminDashboardScreen> {
                     onChanged: (value) {
                       if (value == null || value == _selectedYear) return;
                       setState(() => _selectedYear = value);
+                      _fetchDashboardSummary();
                     },
                   ),
                 ),
@@ -1406,8 +1543,9 @@ class _SuperAdminDashboardScreenState extends State<SuperAdminDashboardScreen> {
                       );
                     }),
                     onChanged: (value) {
-                      if (value == null) return;
+                      if (value == null || value == _selectedMonth) return;
                       setState(() => _selectedMonth = value);
+                      _fetchDashboardSummary();
                     },
                   ),
                 ),
@@ -1963,7 +2101,15 @@ class _SuperAdminDashboardScreenState extends State<SuperAdminDashboardScreen> {
                     DropdownButton<String>(
                       value: _feeStatusFilter,
                       items: const ['All', 'Paid', 'Pending']
-                          .map((s) => DropdownMenuItem(value: s, child: Text(s,style: TextStyle(fontSize: 12),)))
+                          .map(
+                            (s) => DropdownMenuItem(
+                          value: s,
+                          child: Text(
+                            s,
+                            style: const TextStyle(fontSize: 12),
+                          ),
+                        ),
+                      )
                           .toList(),
                       onChanged: _isLoadingFees
                           ? null
