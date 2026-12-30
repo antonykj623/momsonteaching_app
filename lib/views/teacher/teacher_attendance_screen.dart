@@ -614,26 +614,29 @@ class _AttendanceMarkingScreenState extends State<AttendanceMarkingScreen>
   ),
   ),
   const SizedBox(height: 8),
-  SegmentedButton<_AttendanceChoice>(
-  segments: const [
-  ButtonSegment(
-  value: _AttendanceChoice.present,
-  label: Text('Present'),
-  ),
-  ButtonSegment(
-  value: _AttendanceChoice.absent,
-  label: Text('Absent'),
-  ),
-  ButtonSegment(
-  value: _AttendanceChoice.late,
-  label: Text('Late'),
-  ),
-  ],
-  selected: {choice},
-  onSelectionChanged: (s) => setState(
-  () => _studentChoices[id] = s.first,
-  ),
-  ),
+    SegmentedButton<_AttendanceChoice>(
+      segments: const [
+        ButtonSegment(
+          value: _AttendanceChoice.present,
+          label: Text('Present',style: TextStyle(fontSize: 12),),
+        ),
+        ButtonSegment(
+          value: _AttendanceChoice.absent,
+          label: Text('Absent',style: TextStyle(fontSize: 12)),
+        ),
+        ButtonSegment(
+          value: _AttendanceChoice.late,
+          label: Text('Late',style: TextStyle(fontSize: 12)),
+        ),
+      ],
+      selected: {choice},
+      onSelectionChanged: (s) => setState(
+            () => _studentChoices[id] = s.first,
+      ),
+    ) ,
+
+
+
   ],
   ),
   ),
